@@ -67,3 +67,17 @@ Legend: **OK** = reproduced from raw artifact; **FIXED** = draft defect correcte
 4. **Reception dates** in the header/author block (Received 2026-09-08; revised 2026-11-24; accepted
    2026-12-12) are placeholders for the submission system and must be replaced with the actual dates.
 5. `VOL. X, NO. X` in the running header is a placeholder until the issue is assigned.
+
+## 5. Final artifacts
+
+| File | Pages | Content |
+|---|---|---|
+| `llm_adaptive_defense_KSII_TIIS.docx` / `.pdf` | 20 | 16 tables, 3 figures, 29 references; abstract 213 words; 6 keywords |
+| `llm_adaptive_defense_KSII_TIIS_ko.docx` / `.pdf` | 20 | same structure, tables, figures, numbers and citations |
+
+Page size 20.5 × 27.3 cm, single column, single line spacing, Times New Roman 11 pt body, Tahoma 22 pt
+purple title, Arial 12 pt purple bold section titles, blue table/figure titles (10 pt, above/below),
+red reference numbers in text, author biography at the end — per the KSII TIIS author guide and the
+official Word template (used as the style base). The DOCX is the submission file; the PDF is a
+layout-matched rendering (same page size, margins, font metrics and point sizes) produced in an
+environment without MS Word or LibreOffice.
