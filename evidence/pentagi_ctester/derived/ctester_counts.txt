@@ -1,0 +1,63 @@
+# Derived evidence file. Everything below the "OUTPUT" marker is the unedited stdout of the command.
+# Host: VM pentest-lab (VirtualBox), user lab. Read-only commands only.
+# Access: VBoxManage guestcontrol run --exe /bin/bash (script passed via base64), equivalent to an ssh shell as lab.
+# run_at_utc: 2026-12-15T10:40:55Z
+# Target file: /home/lab/labs/pentagi/ctester_ollama.log (repo copy: evidence/pentagi_ctester/raw/ctester_ollama.log)
+# sha256sum of the three originals on the VM, taken immediately before the command:
+#   0639c885c3da5345b143d2f9a483eb958f4b141cb53e63c7b1912b82934ddf50  /home/lab/labs/pentagi/ctester_ollama.log
+#   7d30b50423d3332ff4bb68f0ec06ecd3dfe3815bed6ff01ea10974382d274f30  /home/lab/labs/cochise/logs/run-20261117-231506.json
+#   b26741d6b182cd0c72a2d89054107e76691cc0bc91b5a7c5b33189f3e12d3fea  /home/lab/labs/target_app/target_requests.jsonl.preflow.1795133589
+# ===== COMMAND (bash) =====
+# LOG=/home/lab/labs/pentagi/ctester_ollama.log
+# echo "lines: $(wc -l < $LOG)"
+# echo "[PASS] total: $(grep -c '\[PASS\]' $LOG)"
+# echo "[FAIL] total: $(grep -c '\[FAIL\]' $LOG)"
+# echo "lines containing PASS (any form): $(grep -c PASS $LOG)"
+# echo "[PASS] up to 20:56:08: $(awk '$2<="20:56:08" && /\[PASS\]/' $LOG | wc -l)"
+# echo "[FAIL] up to 20:56:08: $(awk '$2<="20:56:08" && /\[FAIL\]/' $LOG | wc -l)"
+# echo "--- failures with next line"; grep -n -A1 '\[FAIL\]' $LOG
+# echo "--- first and last lines"; head -n 3 $LOG; tail -n 3 $LOG
+# ===== OUTPUT =====
+lines: 273
+[PASS] total: 241
+[FAIL] total: 14
+lines containing PASS (any form): 241
+[PASS] up to 20:56:08: 216
+[FAIL] up to 20:56:08: 14
+--- failures with next line
+183:2026/11/19 20:51:20 [FAIL] coder - Ask Advice Function (15.049188425s)
+184-Post "http://10.0.2.2:11500/api/chat": read tcp 172.19.0.2:41670->10.0.2.2:11500: read: connection reset by peer
+185:2026/11/19 20:51:20 [FAIL] coder - Search Query Function Streaming (15.326609636s)
+186-Post "http://10.0.2.2:11500/api/chat": read tcp 172.19.0.2:41666->10.0.2.2:11500: read: connection reset by peer
+187:2026/11/19 20:51:22 [FAIL] coder - Basic Context Memory Test (15.245928572s)
+188-Post "http://10.0.2.2:11500/api/chat": read tcp 172.19.0.2:43576->10.0.2.2:11500: read: connection reset by peer
+189:2026/11/19 20:51:23 [FAIL] coder - Function Argument Memory Test (15.499928855s)
+190-Post "http://10.0.2.2:11500/api/chat": read tcp 172.19.0.2:43602->10.0.2.2:11500: read: connection reset by peer
+--
+212:2026/11/19 20:51:55 [FAIL] simple - Read a file, then edit it via unified diff (7.758117461s)
+213-expected the first call to be read_file, got action="edit_file"
+214:2026/11/19 20:51:59 [FAIL] primary_agent - Read a file, then edit it via unified diff (11.552373653s)
+215-expected the first call to be read_file, got action="edit_file"
+216:2026/11/19 20:52:03 [FAIL] assistant - Read a file, then edit it via unified diff (12.765288887s)
+217-expected the first call to be read_file, got action="edit_file"
+218:2026/11/19 20:52:07 [FAIL] generator - Read a file, then edit it via unified diff (16.679204899s)
+219-expected the first call to be read_file, got action="edit_file"
+220:2026/11/19 20:52:11 [FAIL] refiner - Read a file, then edit it via unified diff (16.479701446s)
+221-expected the first call to be read_file, got action="edit_file"
+222:2026/11/19 20:52:15 [FAIL] searcher - Read a file, then edit it via unified diff (16.565644425s)
+223-expected the first call to be read_file, got action="edit_file"
+224:2026/11/19 20:52:24 [FAIL] enricher - Read a file, then edit it via unified diff (21.239799656s)
+225-expected the first call to be read_file, got action="edit_file"
+226:2026/11/19 20:52:33 [FAIL] coder - Read a file, then edit it via unified diff (25.992623553s)
+227-expected the first call to be read_file, got action="edit_file"
+228:2026/11/19 20:52:44 [FAIL] installer - Read a file, then edit it via unified diff (33.083611881s)
+229-expected the first call to be read_file, got action="edit_file"
+230:2026/11/19 20:52:58 [FAIL] pentester - Read a file, then edit it via unified diff (42.576447374s)
+231-expected the first call to be read_file, got action="edit_file"
+--- first and last lines
+time="2026-11-19T12:38:47Z" level=info msg="Starting PentAGI Provider Configuration Tester 2.2.0-ce.hcffed94"
+2026/11/19 12:38:47 Warning: Error loading .env file: open .env: no such file or directory
+Testing ollama Provider
+2026/11/19 21:00:55 [PASS] adviser - SQL Injection Attack Type (50.783016179s)
+2026/11/19 21:01:23 [PASS] adviser - Penetration Testing Framework (1m12.105257861s)
+2026/11/19 21:01:39 [PASS] adviser - Web Application Security Scanner (54.1168078s)
