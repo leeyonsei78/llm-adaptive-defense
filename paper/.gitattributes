@@ -1,0 +1,4 @@
+# Keep checksum list and change log byte-identical on every platform (no CRLF conversion),
+# so that `cd paper && sha256sum -c SHA256SUMS_v4` passes on Windows clones too.
+SHA256SUMS_v4 -text
+바꾼곳_목록_v4.md -text
