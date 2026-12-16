@@ -174,3 +174,15 @@ v5 clean의 표 12개를 IJIS 표 번호로 옮기고, 표 셀 값을 프로그�
 - 수치 대조: 보충자료의 모든 숫자 토큰이 본문에도 있거나(0.818→0.970 같은 holdout 점수, 382초, 마찰 42 등은 보충자료 고유 상세), v4 보충자료 원값 그대로다. 새로 만든 숫자는 없다.
 - 금지 문자열: 두 파일 모두 대학·대학원·전공명, 저널 약칭, `VOL.`, `Copyright` 표기 0건(전 XML 파트 스캔).
 - 쪽수: 이 환경에 Word/LibreOffice가 없어 reportlab 동일 글꼴 메트릭으로 추정한 결과 영·국문 각 3쪽이다(Word에서 열어 확인 권장).
+
+## 11. 영문 보충자료 S3 한계 문장 추가 (2026-12-16)
+
+국문 보충자료 S3 문단 끝에는 한계 세 가지와 교정 규칙의 순환성을 밝히는 문장이 있으나, 영문 보충자료 S3에는 그중 일부("rules3 still locks…" 문장)만 있고 "한계는 세 가지다"에 해당하는 머리말·둘째 한계(잔존 0.059)·마지막 순환성 문장이 빠져 있었다. 의미를 바꾸지 않고 학술 영어로 보충했다. 다른 문단·표·수치는 손대지 않았다.
+
+- 수정 파일: `paper/llm_adaptive_defense_IJIS_supplementary_v1.docx` (국문 보충자료 `llm_adaptive_defense_IJIS_ko_supplementary_v1.docx`는 변경 없음)
+- 영문 S3 끝부분 변경:
+  - 종전: `rules3 still locks the benign user who fails six times, and rules_stateful is identical to rules3 here because no case requires the sequence signal.`
+  - 변경 후(한계 목록과 순환성 문장 추가): `Three limitations remain: rules3 still locks the benign user who fails six times, the residual 0.059 is the first event that is caught at case level, and rules_stateful is identical to rules3 here because no case requires the sequence signal. The corrected rules themselves also carry a new circularity, which is mitigated only because they were scored on a holdout the authors had not seen.`
+- 대응 국문 원문(보충자료 S3): "한계는 세 가지다. rules3는 6회 실패한 정상 사용자를 여전히 잠그고, 잔존 0.059는 사례 단위에서는 잡히는 첫 이벤트이며, rules_stateful은 시퀀스 신호가 필요한 사례가 없어 rules3와 동일하다. 교정 규칙 자체에도 새 순환성이 있고, 이는 저자가 보지 못한 holdout으로 채점했기에만 완화된다."
+- 검증: 재생성 전후 docx를 문단 22개·표 4개 단위로 대조한 결과, 바뀐 문단은 S3 본문 문단(14번째) 하나뿐이고 나머지 문단 21개와 표 S1~S4(8×4, 9×4, 5×7, 4×4) 전 셀이 완전히 동일하다. 새 숫자 토큰은 없다.
+- `paper/SHA256SUMS_ijis`와 이 문서의 해시를 갱신했다.
