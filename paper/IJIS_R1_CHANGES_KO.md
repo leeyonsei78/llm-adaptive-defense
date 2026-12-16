@@ -229,7 +229,7 @@
 ## 6. r2 변경 (paper/ijis-q1-r1 @ caad0d0 → paper/ijis-q1-r2)
 
 - 작성: 2026-12-16, Claude. 원칙은 r1과 같다. 새 실험은 없고, research/·코드·r1 docx는 한 바이트도 바꾸지 않았다. evidence/에서는 README.md 1행과 그에 따른 SHA256SUMS 1줄만 바뀌었다.
-- r2 docx는 r1 docx에서 같은 방법(lxml로 XML 직접 수정)으로 만들었다. 네 문서 모두 기계로 확인했다. (1) r2 tracked 판의 변경을 모두 거부하면 r1 tracked 판을 모두 거부한 결과(= v1)와 문단 텍스트가 같다. (2) 모두 수락하면 r2 clean 판과 같다. (3) r1 clean 대비 바뀐 문단은 아래 표의 문단뿐이다(본문 245·430·702, 보충 82).
+- r2 docx는 r1 docx에서 같은 방법(lxml로 XML 직접 수정)으로 만들었다. 네 문서 모두 기계로 확인했다. (1) r2 tracked 판의 변경을 모두 거부하면 r1 tracked 판을 모두 거부한 결과(= v1)와 문단 텍스트가 같다. (2) 모두 수락하면 r2 clean 판과 같다. (3) r1 clean 대비 바뀐 문단은 아래 표의 문단뿐이다(본문 209·245·430·702, 보충 82).
 
 | # | 근거 | 위치 | 이전 (r1) | 이후 (r2) |
 |---|---|---|---|---|
@@ -239,19 +239,21 @@
 | 4 | R3, 저자 지시 | 보충 S3 끝 문장(국) | 교정 규칙 자체에도 새 순환성이 있고, 이는 저자가 보지 못한 holdout으로 채점했기에만 완화된다. | 교정 규칙(rules3, rules_stateful)은 holdout을 본 뒤 고친 규칙이므로, 이들의 holdout 결과는 blind가 아니며 사후 점검으로만 보고한다. |
 | 5 | 3·4와 일관성 | 본문 5.3절 rules3 문단(영) | …and keeps 12 of 12 benign cases clean. rules3 still locks… | …and keeps 12 of 12 benign cases clean. Because rules3 was written after the holdout had been seen, these holdout figures are not blind. rules3 still locks… |
 | 6 | 3·4와 일관성 | 본문 5.3절 rules3 문단(국) | …정상-clean 12/12를 지킨다. rules3는… | …정상-clean 12/12를 지킨다. rules3는 holdout을 본 뒤 고친 규칙이므로 이 holdout 수치는 blind 결과가 아니다. rules3는… |
-| 7 | R2, 저자 답변(사용 범위: 실험 보조, 번역, 교정) | 선언문 Use of Generative AI(영) | Claude Code(Opus 4.8·5.5)를 코드 구현·디버깅, 실험 실행, evidence 구성, 원고 초안·번역·교정에 썼고 OpenAI Codex를 코드 수정에 썼다는 문장들 | 세 용도(experiment assistance, translation, copy-editing)로 한정. Claude Code는 스크립트 실행·모니터링과 evidence 구성으로 실험을 보조했고, 그 일부로 별도 Claude Opus 4.8 하위 에이전트가 4.4절의 두 blind holdout을 작성했다. Claude로 영·국문 번역과 교정을 했다. 평가 대상 LLM(Qwen, DeepSeek, Llama, GPT-5)은 연구 대상이며 연구 수행이나 원고 작성 도구가 아니다. 저자 책임 문장과 "AI는 저자가 아니다" 문장은 그대로 |
+| 7 | R2, 저자 답변(Claude: 실험 보조, 번역, 교정. Codex도 사용) | 선언문 Use of Generative AI(영) | Claude Code(Opus 4.8·5.5)를 코드 구현·디버깅, 실험 실행, evidence 구성, 원고 초안·번역·교정에 썼고 OpenAI Codex를 코드 수정에 썼다는 문장들 | Claude Code는 실험 보조(스크립트 실행·모니터링, evidence 구성, 그 일부로 별도 Claude Opus 4.8 하위 에이전트의 두 blind holdout 작성), 번역, 교정에 썼다. OpenAI Codex(GPT 계열)는 같은 프로젝트에서 실험 스크립트의 코드 수정에 썼다(기록: E5의 Codex 세션 발췌, `ai_study.py` 패치 776/780). 두 도구의 세션 발췌는 evidence E5에 있다. 평가 대상 LLM은 연구 대상이며 도구가 아니다. 저자 책임 문장과 "AI는 저자가 아니다" 문장은 그대로 |
 | 8 | R2 | 같은 선언문(국) | 7과 같은 내용의 국문 | 7과 같은 내용의 국문 |
-| 9 | 7·8과 일관성 | 4.4절 holdout 작성자 문단 끝(영) | …the same family as the coding assistant used to build the testbed (see Statements and Declarations), so the holdouts are independent of the detector code and prompts, not of the developer’s tooling. | …the same family as the AI assistant used for experiment assistance (see Statements and Declarations), so the holdouts are independent of the detector code and prompts, not of the AI tools used in the project. |
-| 10 | 7·8과 일관성 | 4.4절 같은 문단(국) | …시험대 구축에 쓴 코딩 도우미와는 같은 계열이므로(진술 및 선언 참조), holdout은 … 개발 도구로부터 독립적인 것은 아니다. | …실험 보조에 쓴 AI 도구와는 같은 계열이므로(진술 및 선언 참조), holdout은 … 이 프로젝트에서 쓴 AI 도구로부터 독립적인 것은 아니다. |
+| 9 | 7·8과 일관성 | 4.4절 holdout 작성자 문단 끝(영) | …the same family as the coding assistant used to build the testbed (see Statements and Declarations), so the holdouts are independent of the detector code and prompts, not of the developer’s tooling. | …the same family as Claude Code, the AI assistant used for experiment assistance (see Statements and Declarations), so the holdouts are independent of the detector code and prompts, not of the AI tools used in the project. |
+| 10 | 7·8과 일관성 | 4.4절 같은 문단(국) | …시험대 구축에 쓴 코딩 도우미와는 같은 계열이므로(진술 및 선언 참조), holdout은 … 개발 도구로부터 독립적인 것은 아니다. | …실험 보조에 쓴 AI 도구(Claude Code)와는 같은 계열이므로(진술 및 선언 참조), holdout은 … 이 프로젝트에서 쓴 AI 도구로부터 독립적인 것은 아니다. |
+| 11 | 7·8과 일관성 | 표 6 E5 출처 칸(영) | PC Claude/Codex logs, redacted excerpts | PC Claude Code/Codex session logs, redacted excerpts |
+| 12 | 7·8과 일관성 | 표 6 E5 출처 칸(국) | PC Claude/Codex 로그, 가린 발췌본 | PC Claude Code/Codex 세션 로그, 가린 발췌본 |
 
 ### 6.1 r2 산출 docx SHA-256
 
 | 파일 (paper/) | SHA-256 |
 |---|---|
-| llm_adaptive_defense_IJIS_r2_clean.docx | d1304fbaeb40f09315df3d9385acc1989ea688b6c563eb690afc4e1357154c18 |
-| llm_adaptive_defense_IJIS_r2_tracked.docx | 23317094883207c519487d34080d5c722fc4af19995b9b0516478bdc6c8742ed |
-| llm_adaptive_defense_IJIS_ko_r2_clean.docx | 87ec99604b020523d978a5f537ac8b19ac763d0ce0e13eb05976987261d48b34 |
-| llm_adaptive_defense_IJIS_ko_r2_tracked.docx | 9ff85f8e1f106a1c5a9fd662f2ce8666d82eba72fb401d65c1b79b5091d0c739 |
+| llm_adaptive_defense_IJIS_r2_clean.docx | a9e4e4d1978789c186bd85b8a54298813063f062c5199d3f33e3cea707595ae4 |
+| llm_adaptive_defense_IJIS_r2_tracked.docx | 36365de3a485a38b0818b550dfd9b46b4de7508eba879d1132db29797080b5a1 |
+| llm_adaptive_defense_IJIS_ko_r2_clean.docx | 9755197fbf15d17132857d80af02bdd7f1e20a4bfa852c8e2b942d6c04a89d44 |
+| llm_adaptive_defense_IJIS_ko_r2_tracked.docx | 9b7c3c5b468a6e550a338c2ae427967432e6e2659740829a13fa1a42f0816b85 |
 | llm_adaptive_defense_IJIS_supplementary_r2_clean.docx | b690c654b22ddfbd36d9fb29dd6c709de9c2ffed225adab53e4b92977844fbea |
 | llm_adaptive_defense_IJIS_supplementary_r2_tracked.docx | 8dc37aed8e23d5f39f79e460d1bbaaf89b906c05df037581d810d329b4edc18c |
 | llm_adaptive_defense_IJIS_ko_supplementary_r2_clean.docx | c40b70a267d1f96ffe4e33b7c5104534483507ba0666cd6f9faf4d347363ef20 |
@@ -270,5 +272,5 @@
 | ID | 내용 |
 |---|---|
 | R2-1 | 선언문에서 Claude Code의 모델 버전을 적지 않았다(4.4절의 holdout 작성 모델 Claude Opus 4.8은 그대로). 버전을 적으려면 저자가 넣는다 |
-| R2-2 | 표 6의 근거 항목에 "PC Claude/Codex logs"가 남아 있다. 선언문에서 Codex를 뺐으므로, Codex 로그가 무엇인지(코드 작업 기록이라면 선언문 범위와 맞는지) 저자 확인이 필요하다 |
+| R2-2 | (해결) 저자가 Codex도 썼다고 답해 선언문에 다시 넣고 표 6과 맞췄다. 다만 E5의 Claude Code 발췌에는 실험 스크립트 커밋(예: ATO 견고성 재실행)도 있어, 이를 "실험 보조"로 읽는다는 점을 저자가 확인하면 좋다 |
 | R2-3 | `ijis-public` 스냅샷과 `ijis-v1` 태그는 r2에서 아직 다시 만들지 않았다(저자가 결과를 본 뒤 PC에서 만든다) |
