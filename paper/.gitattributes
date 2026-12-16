@@ -9,3 +9,4 @@ SHA256SUMS_ijis -text
 IJIS_R1_CHANGES_KO.md -text
 figures_ijis/*.py -text
 analysis/* -text
+SHA256SUMS_ijis_r2 -text

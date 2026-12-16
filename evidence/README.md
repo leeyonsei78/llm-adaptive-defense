@@ -1,4 +1,4 @@
-# Evidence for "llm-adaptive-defense" (KSII TIIS submission)
+# Evidence for "llm-adaptive-defense"
 
 This folder holds the original logs behind numbers in the manuscript that are not reproduced by a script in
 `research/`, plus the provenance needed to check them. It adds files only; nothing in `paper/`, `research/` or

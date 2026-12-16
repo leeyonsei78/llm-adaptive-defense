@@ -216,12 +216,59 @@
 
 | ID | 내용 | 이유·권고 |
 |---|---|---|
-| R1 | `evidence/README.md` 1행의 제목에 "(KSII TIIS submission)"이 있고 공개 스냅샷에도 들어 있다 | evidence는 해시가 걸려 있어 수정 금지 원칙에 따라 그대로 두었다. 지우려면 README를 고치고 `evidence/SHA256SUMS`와 PROVENANCE의 해당 줄을 갱신하는 정정 커밋이 필요하다(저자 승인 사항) |
-| R2 | 선언문의 생성형 AI 문구 | 사실관계는 기록에서 확인했다. 다만 "초안 작성·번역·교정", "모든 코드·결과를 검토·검증" 같은 범위는 저자가 확인하고 확정해야 한다. IJIS 지침 페이지는 로그인 차단으로 직접 확인하지 못했고, Springer Nature 일반 정책 기준으로 썼다 |
-| R3 | 보충 S3 "a new circularity, which is mitigated only because they were scored on a holdout the author had not seen" | rules3는 holdout에서 드러난 약점을 보고 고친 규칙이므로, "보지 못한 holdout"이라는 완화 논리가 성립하지 않을 수 있다. 문장 전체를 다시 쓸지 저자가 판단할 사항이라 N8(authors → author)만 고쳤다 |
+| R1 | **(r2에서 처리, 6절)** `evidence/README.md` 1행의 제목에 "(KSII TIIS submission)"이 있고 공개 스냅샷에도 들어 있다 | evidence는 해시가 걸려 있어 수정 금지 원칙에 따라 그대로 두었다. 지우려면 README를 고치고 `evidence/SHA256SUMS`와 PROVENANCE의 해당 줄을 갱신하는 정정 커밋이 필요하다(저자 승인 사항) |
+| R2 | **(r2에서 처리, 6절)** 선언문의 생성형 AI 문구 | 사실관계는 기록에서 확인했다. 다만 "초안 작성·번역·교정", "모든 코드·결과를 검토·검증" 같은 범위는 저자가 확인하고 확정해야 한다. IJIS 지침 페이지는 로그인 차단으로 직접 확인하지 못했고, Springer Nature 일반 정책 기준으로 썼다 |
+| R3 | **(r2에서 처리, 6절)** 보충 S3 "a new circularity, which is mitigated only because they were scored on a holdout the author had not seen" | rules3는 holdout에서 드러난 약점을 보고 고친 규칙이므로, "보지 못한 holdout"이라는 완화 논리가 성립하지 않을 수 있다. 문장 전체를 다시 쓸지 저자가 판단할 사항이라 N8(authors → author)만 고쳤다 |
 | R4 | BOLA 러너가 실행 전 baseline을 빼지 않는 점(보고서 M11 추가 사항) | 값의 패턴은 실행마다 로그를 초기화한 것과 일관되지만 초기화 기록은 없다. 4.4절이나 E10에 근거를 적을지 결정이 필요하다 |
 | R5 | 보고서 N5([12] 출처), N7(E3 시각 23:35:36/37), N11([28] URL), N14(표 S1 중복), N15(docx 생성 프로그램 흔적: app.xml AppVersion 14.0; created/modified 날짜는 2026-12-16으로 바꿨다), N16(2026년 참고문헌 실존 확인) | 사용자 지정 범위 밖이다. 대부분 저자 확인이 필요하다 |
 | R6 | 커버레터 | 저장소에 없다. 작성 시 이전 투고 이력이 없다는 문장을 넣을지는 저자가 결정한다 |
 | R7 | research/review_20261117/REVIEW_KO.md(2026-11-17 내부 검토 메모로, IJIS를 포함한 후보 저널을 비교함)와 RESUME.md(작업 노트) | KSII 언급이나 투고 기록은 없어 공개 트리에 남겼다. 빼려면 알려 달라 |
 | R8 | 그림 3 원래 생성 스크립트가 없어 다시 그렸다 | 색과 배치는 원본에 맞췄지만 픽셀 단위로 같지는 않다. 영·국문 docx 모두 같은 새 그림을 쓴다 |
 | R9 | 렌더링 미확인 | Word에서 tracked/clean 판을 열어 쪽수, 표 14의 새 행, 선언문 위치, 그림을 눈으로 확인해야 한다 |
+
+## 6. r2 변경 (paper/ijis-q1-r1 @ caad0d0 → paper/ijis-q1-r2)
+
+- 작성: 2026-12-16, Claude. 원칙은 r1과 같다. 새 실험은 없고, research/·코드·r1 docx는 한 바이트도 바꾸지 않았다. evidence/에서는 README.md 1행과 그에 따른 SHA256SUMS 1줄만 바뀌었다.
+- r2 docx는 r1 docx에서 같은 방법(lxml로 XML 직접 수정)으로 만들었다. 네 문서 모두 기계로 확인했다. (1) r2 tracked 판의 변경을 모두 거부하면 r1 tracked 판을 모두 거부한 결과(= v1)와 문단 텍스트가 같다. (2) 모두 수락하면 r2 clean 판과 같다. (3) r1 clean 대비 바뀐 문단은 아래 표의 문단뿐이다(본문 245·430·702, 보충 82).
+
+| # | 근거 | 위치 | 이전 (r1) | 이후 (r2) |
+|---|---|---|---|---|
+| 1 | R1, 저자 지시 | `evidence/README.md` 1행 | `# Evidence for "llm-adaptive-defense" (KSII TIIS submission)` | `# Evidence for "llm-adaptive-defense"` |
+| 2 | 1의 결과 | `evidence/SHA256SUMS` README.md 줄 | `8c4c0e29…0b1f` | `d6f1c95f6108ff849ae318f9d1724792dbbead553e040bf65383b88c49a48433`. `tools/make_sha256sums.py`로 다시 쓰고 `--check` 17/17 OK. README 해시는 원고 표 6·본문·보충·PROVENANCE 어디에도 인용되지 않아 원고는 이 항목으로 바뀌지 않았다 |
+| 3 | R3, 저자 지시 | 보충 S3 끝 문장(영) | The corrected rules themselves also carry a new circularity, which is mitigated only because they were scored on a holdout the author had not seen. | The corrected rules (rules3 and rules_stateful) were written after the holdout had been seen, so their holdout results are not blind and are reported only as a post-hoc check. |
+| 4 | R3, 저자 지시 | 보충 S3 끝 문장(국) | 교정 규칙 자체에도 새 순환성이 있고, 이는 저자가 보지 못한 holdout으로 채점했기에만 완화된다. | 교정 규칙(rules3, rules_stateful)은 holdout을 본 뒤 고친 규칙이므로, 이들의 holdout 결과는 blind가 아니며 사후 점검으로만 보고한다. |
+| 5 | 3·4와 일관성 | 본문 5.3절 rules3 문단(영) | …and keeps 12 of 12 benign cases clean. rules3 still locks… | …and keeps 12 of 12 benign cases clean. Because rules3 was written after the holdout had been seen, these holdout figures are not blind. rules3 still locks… |
+| 6 | 3·4와 일관성 | 본문 5.3절 rules3 문단(국) | …정상-clean 12/12를 지킨다. rules3는… | …정상-clean 12/12를 지킨다. rules3는 holdout을 본 뒤 고친 규칙이므로 이 holdout 수치는 blind 결과가 아니다. rules3는… |
+| 7 | R2, 저자 답변(사용 범위: 실험 보조, 번역, 교정) | 선언문 Use of Generative AI(영) | Claude Code(Opus 4.8·5.5)를 코드 구현·디버깅, 실험 실행, evidence 구성, 원고 초안·번역·교정에 썼고 OpenAI Codex를 코드 수정에 썼다는 문장들 | 세 용도(experiment assistance, translation, copy-editing)로 한정. Claude Code는 스크립트 실행·모니터링과 evidence 구성으로 실험을 보조했고, 그 일부로 별도 Claude Opus 4.8 하위 에이전트가 4.4절의 두 blind holdout을 작성했다. Claude로 영·국문 번역과 교정을 했다. 평가 대상 LLM(Qwen, DeepSeek, Llama, GPT-5)은 연구 대상이며 연구 수행이나 원고 작성 도구가 아니다. 저자 책임 문장과 "AI는 저자가 아니다" 문장은 그대로 |
+| 8 | R2 | 같은 선언문(국) | 7과 같은 내용의 국문 | 7과 같은 내용의 국문 |
+| 9 | 7·8과 일관성 | 4.4절 holdout 작성자 문단 끝(영) | …the same family as the coding assistant used to build the testbed (see Statements and Declarations), so the holdouts are independent of the detector code and prompts, not of the developer’s tooling. | …the same family as the AI assistant used for experiment assistance (see Statements and Declarations), so the holdouts are independent of the detector code and prompts, not of the AI tools used in the project. |
+| 10 | 7·8과 일관성 | 4.4절 같은 문단(국) | …시험대 구축에 쓴 코딩 도우미와는 같은 계열이므로(진술 및 선언 참조), holdout은 … 개발 도구로부터 독립적인 것은 아니다. | …실험 보조에 쓴 AI 도구와는 같은 계열이므로(진술 및 선언 참조), holdout은 … 이 프로젝트에서 쓴 AI 도구로부터 독립적인 것은 아니다. |
+
+### 6.1 r2 산출 docx SHA-256
+
+| 파일 (paper/) | SHA-256 |
+|---|---|
+| llm_adaptive_defense_IJIS_r2_clean.docx | d1304fbaeb40f09315df3d9385acc1989ea688b6c563eb690afc4e1357154c18 |
+| llm_adaptive_defense_IJIS_r2_tracked.docx | 23317094883207c519487d34080d5c722fc4af19995b9b0516478bdc6c8742ed |
+| llm_adaptive_defense_IJIS_ko_r2_clean.docx | 87ec99604b020523d978a5f537ac8b19ac763d0ce0e13eb05976987261d48b34 |
+| llm_adaptive_defense_IJIS_ko_r2_tracked.docx | 9ff85f8e1f106a1c5a9fd662f2ce8666d82eba72fb401d65c1b79b5091d0c739 |
+| llm_adaptive_defense_IJIS_supplementary_r2_clean.docx | b690c654b22ddfbd36d9fb29dd6c709de9c2ffed225adab53e4b92977844fbea |
+| llm_adaptive_defense_IJIS_supplementary_r2_tracked.docx | 8dc37aed8e23d5f39f79e460d1bbaaf89b906c05df037581d810d329b4edc18c |
+| llm_adaptive_defense_IJIS_ko_supplementary_r2_clean.docx | c40b70a267d1f96ffe4e33b7c5104534483507ba0666cd6f9faf4d347363ef20 |
+| llm_adaptive_defense_IJIS_ko_supplementary_r2_tracked.docx | b9eda4aac51653eff48e98ed6415d96cce69e6f975e3dbdd4c62c0e289a65b02 |
+
+`SHA256SUMS_ijis_r2`에 위 8개와 `figures_ijis/`·`analysis/` 7개 파일(r1과 같은 바이트)을 함께 적었다. `cd paper && sha256sum -c SHA256SUMS_ijis_r2` 15/15 OK.
+
+### 6.2 r2 문자열 검사
+
+- r2 clean docx 4개의 모든 XML 파트: KSII, TIIS, 대학, 대학원, university, 연세는 0건. "yonsei"는 저장소 URL의 GitHub 핸들 `leeyonsei78`에만 있다(본문 영·국문 각 1건).
+- evidence/ 전체: 같은 검사에서 0건. "yonsei"는 해시된 발췌 파일 안의 GitHub 핸들(51건)뿐이다.
+- r2 tracked docx(본문 영·국문)에는 r1과 마찬가지로 `ksii-tiis-v5`가 삭제 표시(`w:delText`) 안에만 남아 있다. 공개 스냅샷과 투고에는 clean 판만 쓴다.
+
+### 6.3 남은 문제
+
+| ID | 내용 |
+|---|---|
+| R2-1 | 선언문에서 Claude Code의 모델 버전을 적지 않았다(4.4절의 holdout 작성 모델 Claude Opus 4.8은 그대로). 버전을 적으려면 저자가 넣는다 |
+| R2-2 | 표 6의 근거 항목에 "PC Claude/Codex logs"가 남아 있다. 선언문에서 Codex를 뺐으므로, Codex 로그가 무엇인지(코드 작업 기록이라면 선언문 범위와 맞는지) 저자 확인이 필요하다 |
+| R2-3 | `ijis-public` 스냅샷과 `ijis-v1` 태그는 r2에서 아직 다시 만들지 않았다(저자가 결과를 본 뒤 PC에서 만든다) |
