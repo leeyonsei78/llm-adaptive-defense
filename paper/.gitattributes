@@ -1,0 +1,12 @@
+# Keep checksum list and change log byte-identical on every platform (no CRLF conversion),
+# so that `cd paper && sha256sum -c SHA256SUMS_v4` passes on Windows clones too.
+SHA256SUMS_v4 -text
+바꾼곳_목록_v4.md -text
+SHA256SUMS_v5 -text
+바꾼곳_목록_v5.md -text
+SHA256SUMS_ijis -text
+바꾼곳_목록_ijis_v1.md -text
+IJIS_R1_CHANGES_KO.md -text
+figures_ijis/*.py -text
+analysis/* -text
+SHA256SUMS_ijis_r2 -text

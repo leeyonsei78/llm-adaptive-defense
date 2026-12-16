@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets — never commit (invariant: API keys via env only)
+.env
+*.key
+*_secret*
+*credential*
+
+# External public dataset (CSIC-2010) — downloaded, not redistributed (large; licensing)
+research/csic2010/*.parquet
