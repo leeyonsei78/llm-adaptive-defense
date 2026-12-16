@@ -1,0 +1,57 @@
+{
+  "parquet_sha256": "7ec0ffb4067f39ac5752939a54febefe103f1ab4ab54d6fb7c269db5034ee1ac",
+  "llm_sample_is_subset_of_rule_sample": true,
+  "csic": {
+    "rule_500": [
+      51,
+      500
+    ],
+    "rule_500_fp": [
+      0,
+      500
+    ],
+    "rule_same50": [
+      1,
+      50
+    ],
+    "rule_same50_fp": [
+      0,
+      50
+    ],
+    "rule_same50_ci": [
+      0.004,
+      0.105
+    ],
+    "qwen_same50": [
+      14,
+      50
+    ],
+    "gpt5_same50": [
+      18,
+      50
+    ],
+    "mcnemar_qwen_vs_rule_p_range": [
+      0.000244140625,
+      0.0009765625
+    ],
+    "mcnemar_gpt5_vs_rule_p_range": [
+      1.52587890625e-05,
+      7.62939453125e-05
+    ],
+    "mcnemar_gpt5_vs_qwen_p_range": [
+      0.125,
+      0.5966148958541453
+    ],
+    "fisher_gpt5_vs_qwen_unpaired": 0.521
+  },
+  "blind_holdout": {
+    "mcnemar_llm17_vs_rule13_p_range": [
+      0.125,
+      0.21875
+    ],
+    "mcnemar_gpt5_16_vs_rule13_p_range": [
+      0.25,
+      0.453125
+    ]
+  }
+}
