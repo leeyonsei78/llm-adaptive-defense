@@ -1,5 +1,5 @@
 """IJIS r1 Figure 2: relabel "(Section 5.3.5)" -> "(Section 5.3)" in the original PNG; nothing else changes.
-Input: the original Figure 2 PNG (word/media/image2.png of the v1 manuscript, SHA-256 prefix given in paper/IJIS_R1_CHANGES_KO.md).
+Input: the original Figure 2 PNG (word/media/image2.png of the IJIS v1 manuscript, SHA-256 41b38071b0e3e60a…).
 Usage: python paper/figures_ijis/fig2_patch.py <original fig2 png> paper/figures_ijis/fig2_detection_dichotomy.png <DejaVuSans-Bold.ttf>"""
 import sys
 from PIL import Image, ImageDraw, ImageFont
