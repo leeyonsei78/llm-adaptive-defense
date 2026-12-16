@@ -7,6 +7,8 @@
   - `paper/llm_adaptive_defense_IJIS_ko_v1.docx` (국문 정독용)
   - `paper/바꾼곳_목록_ijis_v1.md` (이 문서)
   - `paper/SHA256SUMS_ijis` (새 파일 체크섬)
+  - `paper/llm_adaptive_defense_IJIS_supplementary_v1.docx` (Springer IJIS 전자 보충자료 S1~S5, 영문 — 아래 10절에서 추가)
+  - `paper/llm_adaptive_defense_IJIS_ko_supplementary_v1.docx` (같은 보충자료 국문)
 - 대조한 소스
   - `paper/ksii-v5-20261215`: v5 clean 영·국문, `바꾼곳_목록_v5.md`, `figures_ksii/*.png` (Fig. 1~3)
   - `paper/llm_behavioral_defense_draft.html`: 축약 전 풀버전(위협 모델·관련 연구·설계·논의·§6.17–6.20)
@@ -88,7 +90,7 @@ v5 clean의 표 12개를 IJIS 표 번호로 옮기고, 표 셀 값을 프로그�
 
 - Funding: "The author received no specific funding for this work."
 - Competing Interests: "The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper."
-- Author Contributions: 단독 저자 이종재, 소속 `AI FINTECH Major, Graduate School of Information, Yonsei University`, ORCID `0009-0001-2693-1482`, e-mail `privat@naver.com`.
+- Author Contributions: 단독 저자 이종재, 소속 `Independent Researcher, Seoul, Republic of Korea`(2026-12-16에 종전 기관 소속 표기를 제거했다 — 아래 9절), ORCID `0009-0001-2693-1482`, e-mail `privat@naver.com`.
 - Data and Code Availability: `https://github.com/leeyonsei78/llm-adaptive-defense`, release tag `ksii-tiis-v5`, branch `paper/ijis-q1`, `evidence/SHA256SUMS`, `evidence/PROVENANCE.md`, 보충자료 S1~S5. CSIC-2010은 라이선스 표기가 없어 미재배포, 미러 리비전 `562d5c13`·파일 해시·다운로드 스크립트 기록.
 - Ethics Approval: 해당 없음(인간·동물 미포함, 합성 표적·격리 환경만).
 - 위 Funding·Competing Interests 문구는 Springer가 요구하는 표준 선언문으로 넣은 것이므로, 실제 연구비·이해관계와 다르면 투고 전에 고쳐야 한다.
@@ -109,5 +111,66 @@ v5 clean의 표 12개를 IJIS 표 번호로 옮기고, 표 셀 값을 프로그�
 
 1. Word에서 두 docx를 열어 쪽수·표 폭(특히 9열 Table 7, 6열 Table 6·12·15)을 확인. 표는 A4 본문 폭 16 cm에 고정 배치했고 머리행 반복·행 분할 금지를 적용했다.
 2. 다섯 선언문(특히 Funding, Competing Interests) 문구가 저자 실제 상황과 맞는지 확인.
-3. 투고 시 Springer IJIS의 electronic supplementary material로 S1~S5 문서(v4 supplementary)를 함께 제출할지 결정. 본 원고는 "Supplementary Sections S1–S5"를 인용하고 있다.
+3. ~~투고 시 Springer IJIS의 electronic supplementary material로 S1~S5 문서(v4 supplementary)를 함께 제출할지 결정.~~ → 아래 10절에서 IJIS 규격 ESM(S1~S5)을 새로 만들어 해결했다. 본문의 "Supplementary Sections S1–S5" 인용은 그대로 유효하다.
 4. 국문 원고의 Tables/Figures 라벨은 `표 N.`/`그림 N.`로, 영문은 `Table N.`/`Fig. N.`로 자동 생성했다.
+
+## 9. 대학·대학원 소속 표기 전면 제외 (본문 2종, 2026-12-16)
+
+투고본에서 저자 소속을 기관·대학원·전공 표기 없이 `Independent Researcher, Seoul, Republic of Korea`(국문 `독립 연구자, 서울특별시, 대한민국`)로 바꿨다. 이 저장소는 공개 저장소이므로, 제거한 종전 문구를 이 문서에 그대로 옮겨 적지는 않는다(정확한 종전 문구는 직전 커밋 `6834c9d`의 docx에 있다).
+
+| 항목 | 수정 후 |
+|---|---|
+| 영문 표지 소속 | `Independent Researcher, Seoul, Republic of Korea` |
+| 국문 표지 소속 | `독립 연구자, 서울특별시, 대한민국` |
+| 영문 Author Contributions 소속 문장 | 위 영문 문구로 교체 |
+| 국문 Author Contributions 소속 문장 | 위 국문 문구로 교체 |
+
+- 수정 위치는 영·국문 각 2곳이다(표지 소속 줄, Author Contributions의 "Affiliation: …"/"소속: …" 문장). 그 밖에 소속을 적은 곳은 없었다.
+- 검증: 제거 대상 문자열 4종(대학 영문명·대학 국문명·대학원명·전공명)의 잔존 건수를 영·국문 docx의 모든 XML 파트(`word/document.xml`, 머리글·꼬리글, `docProps/core.xml`, `docProps/app.xml`)에서 스크립트로 세어 **0건**임을 확인했다.
+- 대소문자 무시 검색으로는 영·국문 각 1건이 남는데, 이는 Data and Code Availability의 저장소 주소 `https://github.com/leeyonsei78/llm-adaptive-defense`(저자 GitHub 핸들)뿐이다. 소속 표기가 아니라 재현성 링크이므로 의도적으로 유지했다.
+- Funding("The author received no specific funding for this work.")·Competing Interests·Ethics Approval·Consent·Acknowledgements 문구는 v1 그대로이며 손대지 않았다.
+- 부작용 없음 확인: 재생성 전후 docx를 문단 단위로 대조해 바뀐 문단이 위 4문장뿐이고, 표 16개의 셀 값·그림 3개·절 구성·참고문헌 31개는 완전히 동일함을 확인했다.
+
+## 10. Springer IJIS 전자 보충자료 S1~S5 신규 제작
+
+- 새 파일: `paper/llm_adaptive_defense_IJIS_supplementary_v1.docx`(영문), `paper/llm_adaptive_defense_IJIS_ko_supplementary_v1.docx`(국문)
+- 기반: `paper/llm_adaptive_defense_KSII_TIIS_v4_supplementary.docx`, `paper/llm_adaptive_defense_KSII_TIIS_ko_v4_supplementary.docx` (v4 감사본). 표 S1~S4와 S1~S5 서술은 이 파일들에서 **프로그램으로 그대로 추출**해 옮겼고(재타이핑 없음), 수치·셀 값은 아래 '교차참조' 항목에서 밝힌 5칸 외에는 원본과 완전히 같다.
+
+### 10.1 IJIS(Springer) 규격으로 바꾼 것
+
+| # | 항목 | v4 보충자료(TIIS) | IJIS v1 보충자료 | 이유 |
+|---|---|---|---|---|
+| 1 | 머리글 | `KSII TRANSACTIONS ON INTERNET AND INFORMATION SYSTEMS VOL. X, NO. X, December 2026`, `Copyright © 2026 KSII`, `J. Lee : …` | 머리글 없음 | TIIS 전용 요소 제거 |
+| 2 | 꼬리글 | TIIS 쪽번호 필드 | `Page X of Y`만 | 본문 IJIS v1과 동일 |
+| 3 | 서지 정보 | `Supplementary Material` + "(KSII TIIS)" 문구 | `Electronic Supplementary Material` / `International Journal of Information Security (Springer)` / 논문 제목 / 저자·소속·ORCID | Springer ESM 서지면 |
+| 4 | 소속 | 별도 소속 표기 없음(저널명만) | `1 Independent Researcher, Seoul, Republic of Korea` / `1 독립 연구자, 서울특별시, 대한민국` | 본문 9절과 통일 |
+| 5 | 레이아웃·색 | TIIS 규격(2단 등) | A4 단일 칼럼, 사방 2.5 cm, Times New Roman 11 pt(국문 바탕 10.5 pt), 전부 검정 | 본문 IJIS v1과 동일 |
+| 6 | 표 표기 | 표 위 캡션 평문 | 표 위 `Table S1.`/`표 S1.` 굵은 라벨 캡션, 상·하단·헤더 아래 괘선만, 머리행 반복·행 분할 금지 | Springer 표기 |
+| 7 | 본문 지칭 | "the paper" | "the article" (문서 첫머리에서 정의) | ESM 관례 |
+
+### 10.2 본문과의 교차참조 대조 결과
+
+본문 `IJIS_v1`은 표 1~16, 절 1~7(2.1~6.6) 체계이고, 보충자료가 본문을 가리키는 곳은 아래 5+2곳이다. 모두 실제 본문 번호와 일치하도록 고쳤다.
+
+| 보충자료 위치 | v4 표기 | IJIS v1 표기 | 근거 |
+|---|---|---|---|
+| 표 S1 'Sections' 열 — qwen2.5-coder:14b | 5.1–5.4 | 5.1–5.5 | 본문 Table 5 같은 행이 5.1–5.5(5.5 CSIC-2010에도 등장) |
+| 표 S1 'Sections' 열 — deepseek-coder-v2:16b | 5.2, 5.4 | 5.2–5.4 | 본문 Table 5 같은 행 |
+| 표 S1 'Sections' 열 — llama3.1:8b | 5.3 | 5.3–5.4 | 본문 Table 5 같은 행(5.4 blind holdout 교차 모델 15/18) |
+| 표 S1 'Sections' 열 — deepseek-r1:8b | 3.2 | — | 본문 Table 5는 '—'(보조, 결과로 보고하지 않음). 본문 어디에서도 deepseek-r1을 결과로 인용하지 않는다 |
+| 표 S1 'Sections' 열 — gpt-5-2025-08-07 (hosted) | 5.4, 5.5 | 5.4–5.6 | 본문 Table 5 같은 행(5.6절이 GPT-5 강모델 참조를 종합) |
+| S2 각주 | Table 5 of the paper | Table 8 of the article | 본문 Table 8(능력 사다리 탈취율)에 llm_sync L2·L3 12/12, llm_escalate L3 11/12가 그대로 있다 |
+| S1 각주 | Section 5.3 of the paper | Section 5.3 of the article | Cochise·AutoPenBench·PentAGI 서술이 본문 5.3절에 있다 |
+
+- 표 S1의 '역할' 열 문구는 v4 보충자료의 표현을 그대로 두었다(같은 사실을 요약한 문장이며, 본문 Table 5의 긴 문구와 어긋나지 않는다).
+- 역방향 점검: 본문이 인용하는 보충자료 항목이 모두 존재한다 — 영문 `Supplementary Table S2`(3회)·`S3`·`S4`·`Supplementary Section S3`·`S5`·`Sections S1–S5`(3회), 국문 `보충자료 표 S2`(3회)·`표 S3`·`표 S4`·`S3절`·`S5절`·`S1~S5절`.
+- 보충자료 안의 표·절 인용(`Table 8`, `Section 5.3`, `표 8`, `5.3절`)은 모두 본문에 실재하는 번호임을 스크립트로 확인했다.
+
+### 10.3 값 보존 검증
+
+- 표 S2(9×4)·표 S3(5×7)·표 S4(4×4): v4 보충자료와 **전 셀 동일**.
+- 표 S1(8×4): 위 10.2의 'Sections' 열 5칸만 교체, 나머지 셀 동일.
+- S1~S5 본문 문단: 문장은 v4와 같고, 바뀐 것은 10.1의 서지·지칭과 10.2의 교차참조뿐이다.
+- 수치 대조: 보충자료의 모든 숫자 토큰이 본문에도 있거나(0.818→0.970 같은 holdout 점수, 382초, 마찰 42 등은 보충자료 고유 상세), v4 보충자료 원값 그대로다. 새로 만든 숫자는 없다.
+- 금지 문자열: 두 파일 모두 대학·대학원·전공명, 저널 약칭, `VOL.`, `Copyright` 표기 0건(전 XML 파트 스캔).
+- 쪽수: 이 환경에 Word/LibreOffice가 없어 reportlab 동일 글꼴 메트릭으로 추정한 결과 영·국문 각 3쪽이다(Word에서 열어 확인 권장).
