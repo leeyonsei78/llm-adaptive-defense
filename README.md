@@ -1,5 +1,7 @@
 # LLM Adaptive Defense — 적응형 AI 공격에 대한 LLM/규칙 방어 연구
 
+> **투고 현황 (`paper/tdsc-q1`)**: 2026-12-18 *IEEE Transactions on Dependable and Secure Computing* (TDSC · Subscription $0) 투고 완료 (`Submission ID: 266e3de4-708f-492c-acaf-6d8539ac3ae7`) — 본문 9쪽 2단 PDF(`paper/llm_adaptive_defense_TDSC.pdf`), 보충자료 S1–S14(`paper/llm_adaptive_defense_TDSC_supplementary.docx`), 커버레터(`paper/cover_letter_tdsc.docx`) 제출.
+
 적응형 AI(LLM) 공격에 대해 **LLM 방어가 가능한지·얼마나 효과적인지·어떤 설계 원칙이 유효한지**를
 로컬·합성 환경에서 조건별로 실측한 캡스톤 연구. 로컬 Ollama(Qwen 2.5-Coder 14B, DeepSeek-Coder-v2 16B)와
 Python 표준 라이브러리만으로 공격자·방어자·표적을 모두 구성해 재현 가능하게 만들었다.
