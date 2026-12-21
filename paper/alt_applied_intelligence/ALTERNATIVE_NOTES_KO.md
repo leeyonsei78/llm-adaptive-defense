@@ -57,3 +57,33 @@
 ## 검증
 
 - `python3 -m pytest -q --ignore=research --ignore=evidence --ignore=paper` → **92 passed** (24.55s, 2026-12-20). `research/behavior_runs/.../test_behavior_study.py`와 동명 파일이 있어 루트에서 `--ignore` 없이 돌리면 수집 오류가 나는 기존 저장소 사정이며, 이 브랜치 변경과 무관함.
+
+## 2026-12-21 보완 (TDSC 프리스크리닝 리젝트 후)
+
+배경: 2026-12-18 IEEE TDSC에 투고한 같은 논문이 12-20 프리스크리닝에서 리젝트(사유 미제공, TDSC 6개월 재투고 제한)되었고, 사용자와 정한 방향대로 새 실험 없이(표본 확대 보류) (1) 기여를 "측정 결과"에서 "다시 쓸 수 있는 방법론·절차"로 한 단계 올리고 (2) 언어·가독성을 다듬어 이번 주 Applied Intelligence로 투고하기로 했다. 이번 보완은 `manuscript_AppliedIntelligence.docx` 한 파일에만 적용했고, 커버레터·보충자료·제목·저자 표기는 건드리지 않았다.
+
+### 바뀐 곳과 이유
+
+1. **1 Introduction 기여 문단 재구성** — C1–C4를 단발성 측정이 아니라 다시 쓸 수 있는 산출로 다시 썼다.
+   - **(C1)** capability-ladder 프로토콜 + 조건별 측정 그리드 (timing·capability·model pairing, Qwen·DeepSeek·Llama·GPT-5, reproducible local environment — 기존 문구 유지).
+   - **(C2)** enforcement-timing 모델: 비동기 노출 창 `floor(L × RPS) + 1`(추론 지연 L, 요청률 RPS)을 예측하고 동기 집행이 필요한 시점을 규정. 본문 3.3·5.1에 이미 있는 식과 정의를 그대로 씀.
+   - **(C3)** signature–context 이분법에 기반한 detector-selection 절차: "signature-defined attacks fall to rules, while authorization-context attacks require LLMs, and this principle holds for the autonomous attacks we made succeed"라는 기존 원칙을 유지하고, rule–LLM cascade 설계 규칙(룰이 선명한 시그니처를 흡수, 모호·미지의 트래픽만 authorization context를 받는 LLM으로)으로 연결.
+   - **(C4)** provenance 절차: 격리 VM의 외부 자율 하네스 3개, 독립 에이전트 blind holdout, 공개 벤치마크, 그리고 external-harness·autonomy 수치와 SHA-256 증적 체인(Section 4.4)을 묶음. "agent self-reports and weak LLM judges must be verified against ground truth", "LLM advantage is model-dependent rather than general"이라는 기존 주장 유지.
+   - 마지막에 한 문장 추가: "Together these give a reusable evaluation protocol and a design procedure for LLM-based adaptive defenses."
+   - 기존 주장·수치·인용은 그대로 두었고 새 인용은 없다. 새로 더해진 숫자 토큰은 `floor(L × RPS) + 1`의 `1` 하나(+1회)뿐이다.
+2. **언어·가독성** — 45개 본문 문단에서 지나치게 긴 문장을 나누고(세미콜론·콜론·대시로 길게 이어 붙인 열거는 문장 단위로 분리), 군더더기와 반복을 정리했다. 예: Section 5 로드맵 문단("Section 5.1 asks ...; Section 5.2 how far ...; Section 5.3 which ...")은 절별로 문장을 분리했다. 내용·주장·숫자·표·그림·참조는 변경 없음.
+   - 문장 통계(본문 문단 기준): 문장 수 241→309, 평균 문장 길이 28.97→22.94단어, 50단어 초과 문장 23→4, 60단어 초과 10→0, 최장 90→57단어.
+   - 단어 수: 본문 문단 6,982→7,088 (+106, 문장 분리·연결어에 따른 증가), docx 문단 전체(제목·참고문헌·표 주석 포함) 8,724→8,830.
+3. **초록** — 변경 없음. 250단어(공백 기준, 150–250 범위 안) 유지, 키워드 6개 유지.
+
+### 검증 (2026-12-21)
+
+- 원본 docx(직전 커밋 `4b43329`의 `manuscript_AppliedIntelligence.docx`)와 새 docx를 `verify_ai_polish.py`로 비교 → **19 passed, 0 failed**.
+- 수치: 숫자 토큰 집합 433개 동일(빠진 것·추가된 것 없음). multiset 차이는 기여 문단의 `1`(+1회, `floor(L × RPS) + 1`)뿐.
+- 표 8개(캡션·행·셀 텍스트 동일), 그림 3개(이미지 바이트·캡션·경로 동일), 참고문헌 31개 동일, 표 주석 7개 동일, 절 제목 34개 동일, 제목·저자·소속 블록 동일.
+- 인용 표기 `[n]` 37개(30종) multiset 동일, 표·그림·절 상호 참조 multiset 동일.
+- 초록 250단어(150–250 통과), 키워드 6개.
+- 빌드: `python3 build_ai_docx.py <out.docx>` → `tables 8 figures 3 refs 31`.
+- 해시: `manuscript_AppliedIntelligence.docx` `3e635b90…` → `472d1e93b9ffc5d078b1051380c124639e295136102f6a396f73498ba6259217` (`SHA256SUMS_alt_applied_intelligence`의 해당 줄만 갱신; 커버레터·보충자료 해시는 동일).
+
+남은 것: 커버레터 날짜(현재 `20 December 2026`)는 실제 투고일에 맞춰 수정. 실제 포털 투고는 하지 않음.
