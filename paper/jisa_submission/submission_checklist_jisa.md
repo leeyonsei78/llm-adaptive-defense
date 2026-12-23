@@ -61,7 +61,7 @@ Result of the last run is recorded in the final report (and in `verify_jisa_outp
 
 ## 4. Items the user must confirm / do before Submit
 
-1. **Passport-type photo** (JISA asks for an author biography ≤100 words plus a passport-type photo). Photo is not prepared; the biography text is ready.
+1. **Passport-type photo and author signature/approval** — JISA asks for an author biography ≤100 words plus a passport-type photo. Photo is not prepared; the biography text is ready. The author's own signature/confirmation is given only by the author at submission (the assistant signed nothing).
 2. **AI declaration wording** — updated to the latest policy: *Anthropic Claude Opus 5.5* (via Claude Code) for manuscript preparation and experiment assistance. The November blind holdouts were written by Claude Code subagents running *Claude Opus 4.8* (`claude-opus-4-8`) — kept as a factual method record (Section 4.4, 6.5, E5) rather than rewritten. *OpenAI Codex* (code edits to experiment scripts) is kept because it is recorded in the evidence folder (E5/E8). Please confirm these three names are as you want them stated.
 3. **Title expansion** — `LLM-Based` → `Large Language Model-Based` (unabbreviated title; JISA does not ban abbreviations but this avoids an undefined abbreviation in the title). Confirm if you prefer the shorter title.
 4. **Keyword change** — `Autonomous attack agents` was replaced by `Authentication and access control` to align with the journal's scope topics. Confirm or revert.
