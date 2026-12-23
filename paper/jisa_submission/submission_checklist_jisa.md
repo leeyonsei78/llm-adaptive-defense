@@ -28,7 +28,7 @@ The same files are copied to `documents/jisa-upload-20261224/` for easy upload.
 - **Journal:** Journal of Information Security and Applications (Elsevier)
 - **Article type:** Research article (original research)
 - **Title:** Adaptive Large Language Model-Based Defense Against AI-Driven Attacks: Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy
-- **Abstract:** copy from `manuscript_jisa.docx` (243 words; limit 250)
+- **Abstract:** copy from `manuscript_jisa.docx` (245 words; limit 250)
 - **Keywords (6):** Large language models; Adaptive defense architecture; Account takeover; Policy enforcement timing; API business-logic attacks; Authentication and access control
 - **Authors:** Jongjae Lee, Independent Researcher, Seoul, Republic of Korea; corresponding e-mail privat@naver.com; ORCID 0009-0001-2693-1482. Co-authors: none.
 - **Funding:** none (“The author received no specific funding for this work.”)
