@@ -29,8 +29,8 @@ def load_src():
 
 
 NEW_ABSTRACT = (
-    "Adaptive defenses place large language models (LLMs) inside authentication and API "
-    "monitoring against AI-driven attacks, yet security practice lacks a procedure for "
+    "Adaptive defenses increasingly place large language models (LLMs) inside authentication "
+    "and API monitoring to counter AI-driven attacks, yet security practice lacks a procedure for "
     "deciding when a verdict must exist, how far a defense reaches as attacker capability "
     "rises, and which detector an attack definition requires. This paper contributes an "
     "information-security evaluation protocol and design procedure for adaptive defenses, "

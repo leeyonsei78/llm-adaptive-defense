@@ -13,7 +13,7 @@
   {
    "check": "abstract word count <= 250",
    "pass": true,
-   "detail": "243 words"
+   "detail": "245 words"
   },
   {
    "check": "abstract in manuscript DOCX equals source JSON",
