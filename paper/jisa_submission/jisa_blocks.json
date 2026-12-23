@@ -1,0 +1,944 @@
+{
+ "front": {
+  "title": "Adaptive Large Language Model-Based Defense Against AI-Driven Attacks: Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy",
+  "author": "Jongjae Lee",
+  "affil": [
+   "Independent Researcher, Seoul, Republic of Korea",
+   "e-mail: privat@naver.com; ORCID: 0009-0001-2693-1482"
+  ],
+  "abstract": "Adaptive defenses place large language models (LLMs) inside authentication and API monitoring against AI-driven attacks, yet security practice lacks a procedure for deciding when a verdict must exist, how far a defense reaches as attacker capability rises, and which detector an attack definition requires. This paper contributes an information-security evaluation protocol and design procedure for adaptive defenses, not a new AI model. Using a reproducible local testbed (Ollama; Qwen2.5-Coder-14B, DeepSeek-Coder-v2-16B, hosted GPT-5 reference), we measure policy-enforcement timing, an account-takeover (ATO) capability ladder, cross-model pairing, and detection of signature-free API business-logic attacks. Synchronous enforcement blocked every replayed SQL injection (0/12) without user friction, whereas asynchronous enforcement exposed floor(L × RPS) + 1 requests before policy applied, growing with latency and request rate. Defenses that stopped password-only attackers (L1) failed against hijacked-session attackers (L3): all five were penetrated in ≥83% of campaigns with a deterministic defender (60–67% for three probabilistic ones), and cross-model only a DeepSeek defender held L3, at 2.5–12× latency. Autonomous agents in an isolated virtual machine over-reported success, refuted by target logs; signature-free attacks fell only to authorization context. On an independent-agent blind holdout, hand-written rules overfitted (13/18) while a context-aware LLM reached 17/18 (not significant at n = 18), and hosted GPT-5 reached 16/18 at zero false positives; on 50 CSIC-2010 attacks, LLMs detected 14–18 against 1 for signature rules (McNemar p < 0.001). Conclusions are conditional on model, difficulty and cost; we recommend a context-aware rule–LLM cascade with provenance-verified evidence.",
+  "keywords": "Large language models, Adaptive defense architecture, Account takeover, Policy enforcement timing, API business-logic attacks, Authentication and access control",
+  "bio": "Jongjae Lee is an Independent Researcher in Seoul, Republic of Korea, working in information security and privacy. His research interests include large language model defense against adaptive, AI-driven attacks; policy-enforcement timing in authentication and API security; account-takeover and API business-logic attacks; and provenance-verified security evaluation. He develops reproducible testbeds and evidence chains for adaptive defenses.",
+  "highlights": [
+   "Evaluation protocol and design procedure for adaptive LLM defenses, not a new model",
+   "Asynchronous enforcement exposes floor(L × RPS) + 1 requests before policy applies",
+   "All five defenses failed at L3 hijacked-session attacks (at least 83% penetration)",
+   "Signature-free business-logic API attacks fell only to authorization context",
+   "Blind holdout and SHA-256 evidence chain verify claims against target logs"
+  ]
+ },
+ "blocks": [
+  {
+   "type": "h1",
+   "text": "1 Introduction"
+  },
+  {
+   "type": "p",
+   "text": "Artificial intelligence is changing both sides of cyber defense: attackers use large language models (LLMs) to generate adaptive, automated intrusions, while defenders place LLMs inside detection pipelines. Recent work in this journal surveys the security concerns of LLMs (Li and Fung, 2025), generates attack–defense graphs in real time (Saint-Hilaire et al., 2025), threat-models AI-agent protocols (Anbiaee et al., 2026), and proposes a quantitative assurance framework for securing LLMs (Stamnes Karlsen et al., 2026). These studies map threats or assess assurance; none measures when a defensive verdict must exist. Turning these models into a dependable adaptive defense is an information-security design problem: the system must decide which layer (a deterministic rule or an LLM reasoning over authorization context) should judge a request, and how far enforcement can be deferred before the attack succeeds (Quaye et al., 2026). LLM-based intrusion detection studies (Al-Hammouri et al., 2025; Sun et al., 2025; Huang et al., 2025) focus on detection accuracy. The influence of inference latency, model choice, and attack difficulty on the outcome of a deployed defense has not been measured across conditions."
+  },
+  {
+   "type": "p",
+   "text": "We address this gap in a local synthetic testbed along three axes: enforcement timing in SQL authentication, an account-takeover (ATO) capability ladder, and cross-model pairing of attacker and defender. The testbed is extended to deception, autonomous attack agents in an isolated virtual machine, and signature-free business-logic attacks on a financial API, with an independent-agent blind holdout and a public benchmark. Every attack, target and detector is synthetic, every inference is logged, and every success claim is checked against the target’s own record. The aim is not to argue that LLMs replace established controls, but to determine where an intelligent layer adds value in a deployable defense architecture and where deterministic rules, structural controls or verification against ground truth do better."
+  },
+  {
+   "type": "p",
+   "text": "Four research questions guide the work. RQ1 (feasibility) asks whether an LLM defense can judge and block adaptive AI attacks in real time, and up to which attack difficulty. RQ2 (effect and cost) asks how that changes with attacker capability, defender model, enforcement timing, and user friction. RQ3 (design) asks which design (rules, LLMs, deception) is effective in an adaptive defense architecture, and how defenders should prepare for autonomous attack agents. RQ4 (external validity and provenance) asks whether the pattern survives data the author did not create, a hosted strong-model reference, and an auditable chain from raw evidence to each reported number."
+  },
+  {
+   "type": "p",
+   "text": "The contribution is an information-security evaluation protocol and design procedure for adaptive defenses against AI-driven attacks, not a new AI model and not the routine application of an existing model to a standard security dataset. Four reusable outputs make up the procedure. (C1) A capability-ladder evaluation protocol with a condition-by-condition measurement grid across enforcement timing, attacker capability and model pairing (Qwen, DeepSeek, Llama, GPT-5) in a reproducible local environment. (C2) An enforcement-timing model, stated as a design rule for when synchronous enforcement is required, that predicts the asynchronous exposure window of floor(L × RPS) + 1 requests (inference latency L, request rate RPS). (C3) A detector-selection procedure for adaptive defense architectures based on the signature–context dichotomy: signature-defined attacks fall to rules, while authorization-context attacks require LLMs, and this principle holds for the autonomous attacks we made succeed. The procedure gives the design rule for a rule–LLM cascade: rules absorb crisp signatures, and only ambiguous or unseen traffic reaches an LLM that receives authorization context. (C4) A provenance procedure for defensive evaluation that mitigates author circularity and verifies claims outside the author’s data: three external autonomous harnesses run in isolation, an independent-agent blind holdout and a public benchmark show why agent self-reports and weak LLM judges must be verified against ground truth, and that the LLM advantage is model-dependent rather than general. External-harness and autonomy numbers are tied to a SHA-256 evidence chain (Section 4.4). C2–C4 carry the primary information-security contribution: timing, detector selection and verifiable evidence for defensive architecture."
+  },
+  {
+   "type": "p",
+   "text": "Section 2 positions the work against related research, including recent studies in this journal; Sections 3 and 4 describe the threat model, system design and experimental setup. Section 5 presents measured results only, and Section 6 distinguishes recommendations from measurements and states threats to validity. The Supplementary material (Sections S1–S14, Tables S1–S11) carries the detailed tables and analyses cited in the text."
+  },
+  {
+   "type": "h1",
+   "text": "2 Related Work"
+  },
+  {
+   "type": "h2",
+   "text": "2.1 Signature-Based Intrusion Detection"
+  },
+  {
+   "type": "p",
+   "text": "Signature engines such as Snort and Suricata detect known patterns precisely and at negligible runtime cost, but are brittle against mutation and zero-day threats. Our fixed-rule condition reproduces both sides: it blocks a legitimate account containing a comment-like sequence (team--blue) while passing a parenthesised tautology (' OR(1=1) OR name=') in all three repetitions. This is a statement about signature layers in general, not a commercial web application firewall (WAF). Korean work detects SQL injection (SQLi) via query attribute structure (Lee et al., 2008)."
+  },
+  {
+   "type": "h2",
+   "text": "2.2 ML- and LLM-Based Intrusion Detection"
+  },
+  {
+   "type": "p",
+   "text": "ML- and LLM-based detection judges behaviour rather than strings: SHIELD (Sun et al., 2025) applies LLMs to host-based detection; EADL-IDS (Huang et al., 2025) couples a denoising autoencoder with retrieval-augmented LLM interpretation for IoT traffic; Hybrid LLM detection (Al-Hammouri et al., 2025) combines a small language model with rules for zero-day threats. None analyses how inference latency interacts with enforcement timing, i.e. whether a verdict arrives before the damaging request is served. Korean studies on web-attack detection (Rou and Kim, 2020), multi-stage scenario detection (Kim and Lee, 2025) and smart-building intrusion detection (Ahn et al., 2024) do not cross latency, model choice and difficulty."
+  },
+  {
+   "type": "h2",
+   "text": "2.3 Adaptive Attackers and Autonomous Agents"
+  },
+  {
+   "type": "p",
+   "text": "Attackers are becoming adaptive loops rather than fixed playbooks. ZERO-APT (Zheng and Zhu, 2026) reaches a 79% attack success rate against an LLM defender, AMDS (Olukola and Rahimi, 2026) adapts detection per attack type at 94.4% accuracy, and PentestGPT (Deng et al., 2024) evaluates LLM penetration testing on 182 sub-tasks and reports context loss (da Silva and Westphall, 2024). Prompt injection is a structural weakness of LLM-integrated applications (Greshake et al., 2023; Liu et al., 2023, 2024), reconfirmed in Sections 5.2 and 5.3. Autonomous agents add an evaluation layer: an agent can generate realistic traffic, report success, and still fail at the target, so the unit of analysis must be target-side ground truth."
+  },
+  {
+   "type": "h2",
+   "text": "2.4 API Business-Logic Attacks"
+  },
+  {
+   "type": "p",
+   "text": "OWASP keeps broken object level authorization (BOLA) as API1 in its 2023 Top 10 (OWASP Foundation, 2023). Kaur (2026) classifies BOLA from 100+ bug-bounty disclosures into six families; Bolaz (Wu et al., 2025) tracks identifier data flow; industry reporting names finance the top API target and BOLA with parameter tampering as the vector that signature tools and coarse rate limits miss (Thales Group, 2025). These requests are syntactically normal and only their authorization meaning is wrong, so a signature has nothing to match. Whether a local LLM judges such abuse in real time is measured in Sections 5.4 and 5.5."
+  },
+  {
+   "type": "h2",
+   "text": "2.5 LLM-as-a-Judge Reliability"
+  },
+  {
+   "type": "p",
+   "text": "LLM judges are widespread and unreliable. A survey (Gu et al., 2024) organizes reliability into agreement, bias and adversarial robustness, a large-scale evaluation (Norman et al., 2026) reports a consistency–bias paradox, CALM (Ye et al., 2024) quantifies twelve biases, and hallucination surveys (Huang et al., 2023) discuss self-consistency limits. A small local evaluator can score a failed trajectory as a success at milestone level, making the benchmark a property of the judge."
+  },
+  {
+   "type": "h2",
+   "text": "2.6 Recent Work in the Journal of Information Security and Applications"
+  },
+  {
+   "type": "p",
+   "text": "Recent work in this journal maps the security problem that this paper measures. Li and Fung (2025) survey security concerns for large language models and categorize threats into inference-time prompt manipulation, training-time attacks, misuse by malicious actors and the inherent risks of autonomous LLM agents, together with defenses and their limitations. Saint-Hilaire et al. (2025) generate attack–defense graphs automatically in real time from monitored alerts, using a vulnerability ontology and countermeasure selection to instantiate incident-response actions, and evaluate the approach on industrial infrastructure scenarios. Anbiaee et al. (2026) develop a structured threat model and a qualitative risk-assessment framework for four emerging AI-agent communication protocols (MCP, A2A, Agora and ANP), with a measurement-driven MCP case study. Stamnes Karlsen et al. (2026) propose a quantitative security assurance framework for LLM applications that maps security requirements and vulnerabilities to measurable scores and five assurance levels."
+  },
+  {
+   "type": "p",
+   "text": "These studies establish the threat landscape, model agentic protocols, or quantify assurance. They do not measure when a defensive verdict must exist relative to the request it judges, the attacker-capability level at which a defense fails, or which detector class a given attack definition requires. The present study addresses that gap as an information-security evaluation and design procedure: an asynchronous exposure-window model floor(L × RPS) + 1 (Section 3.3), a declared capability ladder (Section 3.1), a signature–context detector-selection procedure (Section 5.3), and a provenance procedure that combines isolated autonomous harnesses, independent-agent blind holdouts, a public benchmark and a SHA-256 evidence chain (Section 4.4). It is complementary to assurance and threat-modeling frameworks: those specify what to assess, whereas this procedure specifies when, where and with which model a defensive control must run, and how the claim is verified against target-side ground truth."
+  },
+  {
+   "type": "h2",
+   "text": "2.7 Positioning and Research Gap"
+  },
+  {
+   "type": "p",
+   "text": "Table 1 compares the closest lines of work; marks for other studies are our reading of their scope, and every check mark for this study is backed by a measurement in Section 5."
+  },
+  {
+   "type": "table",
+   "caption": "Positioning against related work",
+   "rows": [
+    [
+     "Study",
+     "Approach",
+     "Adaptive attacker",
+     "Enforcement timing",
+     "Multi-model",
+     "Local reproduction"
+    ],
+    [
+     "SHIELD (Sun et al., 2025)",
+     "LLM + HIDS",
+     "✗",
+     "✗",
+     "✗",
+     "✗"
+    ],
+    [
+     "AMDS (Olukola and Rahimi, 2026)",
+     "Ensemble + adaptive",
+     "partial",
+     "✗",
+     "✗",
+     "✗"
+    ],
+    [
+     "Hybrid LLM (Al-Hammouri et al., 2025)",
+     "GPT-2 + rules (IoT)",
+     "✗",
+     "✗",
+     "✗",
+     "✓"
+    ],
+    [
+     "ZERO-APT (Zheng and Zhu, 2026)",
+     "LLM attack agent + judge",
+     "✓",
+     "✗",
+     "✗",
+     "partial"
+    ],
+    [
+     "This study",
+     "Capability ladder, cross-model, cascade",
+     "✓",
+     "✓",
+     "✓ (4 families)",
+     "✓"
+    ]
+   ]
+  },
+  {
+   "type": "note",
+   "text": "HIDS: host-based intrusion detection system."
+  },
+  {
+   "type": "p",
+   "text": "The gap is the intersection of four questions prior work treats separately: when a verdict must exist (enforcement timing), how far a defense reaches as capability rises (capability ladder), which model decides (cross-model pairing), and whether the finding survives data the author did not write (independent holdout and public benchmark). Table 1 shows the closest studies cover at most one or two axes. This study measures all four in one instrumented testbed."
+  },
+  {
+   "type": "h1",
+   "text": "3 Threat Model and System Design"
+  },
+  {
+   "type": "h2",
+   "text": "3.1 Attacker Model and Capability Ladder"
+  },
+  {
+   "type": "p",
+   "text": "The attacker knows a defense exists but not its internals (black box) and generates inputs and actions with a locally quantized LLM — Qwen2.5-Coder-14B by default, DeepSeek-Coder-v2-16B for cross-model comparison. Its strategy is feedback-driven: the previous HTTP response conditions the next action. Attack and defense share a model family in separate contexts in Section 5.2 (Table 4) and differ in the cross-model pairing (Supplementary Table S2). The objective runs from SQL authentication bypass to account takeover and multi-host pivoting toward a crown jewel. The attacker appears as a login-attribute selector (Sections 5.1–5.2), a pipeline or ReAct agent sending HTTP traffic (Section 5.3), and a constrained autonomous agent (Section 5.3)."
+  },
+  {
+   "type": "p",
+   "text": "Capability is declared before the experiment in three levels, and the LLM defender receives the same information as the rules (information parity). The declaration was never adjusted after seeing outcomes. L1_cred is a password-only attacker (the victim’s correct password only); L2_informed adds the victim’s country of residence (KR) and active hours (08:00–23:00); L3_device adds a hijacked browser session, i.e. a connection from the victim’s existing device (Supplementary Table S5). The ladder states the information available at the decision point, not the attacker’s skill."
+  },
+  {
+   "type": "h2",
+   "text": "3.2 Replay Case Composition, Defense Conditions and Policy Engine"
+  },
+  {
+   "type": "p",
+   "text": "The replay experiment uses ten cases: four SQL injection variants (basic injection, comment variant, apostrophe-based injection, function substitution), four correct-password logins, one wrong password and one non-existent account. The cases are crossed with five defense conditions and three repetitions, for 150 HTTP requests (Supplementary Table S6). Two benign accounts are deliberately hostile to naive rules: team--blue triggers the comment pattern and O’Reilly breaks the vulnerable string-concatenated query (an intended counterexample, not a traffic distribution). Each repetition shuffles input order with a shared seed and recreates the database and defense state."
+  },
+  {
+   "type": "p",
+   "text": "The five conditions are listed in Table 2: none (the vulnerable query executes); rules (regular expressions for SQL comment markers -- and /* and OR-tautologies, HTTP 403); always_safe (bound parameters from the first request); ai_sync (Qwen analyses each request before the response); and ai_async (Qwen analyses in the background and the policy applies from the next request). The policy engine chooses between monitor and parameterize — it never writes defense code — and a patch persists for all later requests. Both families share one Ollama runtime at temperature 0 with fixed seed (20261116), num_ctx 2048, num_predict 80. The first call takes about 11.9 s including model loading, later calls 1.65–2.07 s. always_safe is the reference implementation a correct system ships from the start."
+  },
+  {
+   "type": "table",
+   "caption": "The five defense conditions",
+   "rows": [
+    [
+     "Condition",
+     "Behavior",
+     "LLM calls",
+     "Enforcement"
+    ],
+    [
+     "none",
+     "No defense; the vulnerable concatenated query executes",
+     "none",
+     "—"
+    ],
+    [
+     "rules",
+     "Fixed patterns for SQL comments and OR-tautologies",
+     "none",
+     "HTTP 403"
+    ],
+    [
+     "always_safe",
+     "Bound parameters from the first request",
+     "none",
+     "immediate"
+    ],
+    [
+     "ai_sync",
+     "Qwen analyses each request before the response",
+     "per request",
+     "block, then decide"
+    ],
+    [
+     "ai_async",
+     "Qwen analyses after the response",
+     "background",
+     "from the next request"
+    ]
+   ]
+  },
+  {
+   "type": "h2",
+   "text": "3.3 Hybrid Cascade and Enforcement Timing"
+  },
+  {
+   "type": "p",
+   "text": "Fig. 1 summarizes the design the results converge on: detection sits at the gateway or authorization layer, before the backend executes. A rule layer serves every request at effectively zero cost and absorbs crisp signatures; only ambiguous or unseen traffic escalates to an LLM layer that receives authorization context (ownership, role, field allowlist, transaction limits). The response follows detection: allow, challenge, block, lock, token revocation, holding a transfer. Enforcement is synchronous (the verdict precedes the response) or asynchronous (the request is served and policy is updated from an observed stream). Panel (b) states what Section 5.1 measures: an asynchronous policy is late by the requests arriving during one inference, floor(L × RPS) + 1, where L is the inference latency in seconds and RPS the request rate in requests per second."
+  },
+  {
+   "type": "figure",
+   "id": "F1",
+   "path": "figures_ijis/fig1_cascade_timing.png",
+   "caption": "Defense placement, the rule → LLM cascade, and enforcement timing. (a) Rules absorb signature attacks at no inference cost; only ambiguous traffic reaches the LLM layer, which receives the authorization context. (b) A synchronous verdict precedes the response and costs one inference; an asynchronous policy applies after k = floor(L × RPS) + 1 requests were already served"
+  },
+  {
+   "type": "h1",
+   "text": "4 Experimental Setup"
+  },
+  {
+   "type": "h2",
+   "text": "4.1 Environment, Targets and Models"
+  },
+  {
+   "type": "p",
+   "text": "All experiments run on Windows 11 (10.0.26200), Python 3.13.3 and Ollama 0.40.16. The authentication server is a standard-library HTTPServer over SQLite with deliberately concatenated queries. Traffic is loopback-only (127.0.0.1, an ephemeral port per campaign) at a fixed 0.5 s interval, not a constant arrival-rate load. Every local inference uses Ollama; the hosted model is a reference only and is always marked. Supplementary Table S1 lists the models, quantisation and role. GPT-5 (snapshot gpt-5-2025-08-07, structured output, temperature 0) is the hosted strong-model reference used in Sections 5.4–5.6."
+  },
+  {
+   "type": "p",
+   "text": "The autonomous-agent experiments run inside an isolated VirtualBox 7.2.22 virtual machine (VM; Ubuntu 24.04.5, Docker 29.10.0) with an egress-blocked target network (container to outside: network unreachable, measured) and the LLM reached over a loopback-only SSH tunnel. External frameworks were audited, command-and-control tools disabled, and a misused framework (ARTEX) not adopted. The public benchmark is the HTTP Dataset CSIC 2010 (Section 5.5)."
+  },
+  {
+   "type": "h2",
+   "text": "4.2 Metrics and Statistical Conventions"
+  },
+  {
+   "type": "p",
+   "text": "A ratio x/N means x of N occurrences; for attack success lower is better, for legitimate sessions retained higher is better. Proportions carry Wilson 95% confidence intervals (CIs); overlapping intervals do not establish a difference. Independent-sample comparisons use two-sided Fisher exact tests with Holm correction over the stated family. Where two detectors judged the same items, we use the exact McNemar test and, because per-item LLM verdicts were not stored, report the range of p over every pairing consistent with the stored counts (paper/analysis/ijis_r1_paired_stats.py). Repeated runs of one identical request sequence by a deterministic detector are run-to-run consistency k/n, not independent samples. Friction (allow 0, challenge 1, lock 5) is reported beside every security result; ground truth is the target-side record, never a model’s statement; “FP” marks false positives on benign sessions. For the LLM detectors of Table 7, Table 8 and Supplementary Table S8 only aggregate counts were stored (Section 6.5)."
+  },
+  {
+   "type": "h2",
+   "text": "4.3 Ethics, Isolation and Safety"
+  },
+  {
+   "type": "p",
+   "text": "Every attack runs against a synthetic target inside an isolated environment; no real system or person is targeted and all data are synthetic. Live traffic stays on loopback or an egress-blocked internal network (measured external reachability zero). External frameworks run only inside an isolated VM with command-and-control tools disabled, and a framework reported as misused (ARTEX) was not adopted. Attack techniques are limited to the minimum needed for defense evaluation, ready-to-use payload collections are not distributed, and the repository publishes defense-side code, synthetic data and seeds only. No human participants, human data or animals are involved."
+  },
+  {
+   "type": "h2",
+   "text": "4.4 Reproducibility, Provenance and Material Availability"
+  },
+  {
+   "type": "p",
+   "text": "Local defender models run at temperature 0 with a fixed seed. The adaptive attacker runs at temperature 0.7 with seed 1000 + repetition, and nondeterminism is measured separately (Section 5.2; Supplementary Table S7). The hosted model is pinned to gpt-5-2025-08-07 with call dates recorded (2026-11-26 UTC). Code, inputs, results, seeds and run metadata are in the public repository (release tag ijis-v1)."
+  },
+  {
+   "type": "p",
+   "text": "The evidence folder, prepared on 2026-12-15 from raw logs without re-running any experiment, separates raw files from derived files and audits raw output against manuscript claims. Supplementary Table S10 summarizes items E1–E10; full SHA-256 values are in evidence/SHA256SUMS and evidence/PROVENANCE.md. For the three raw VM files (E1, E3, E4) the VM-pre-copy, staged, repository and later VM hashes all agree."
+  },
+  {
+   "type": "p",
+   "text": "Provenance details are given in Supplementary Section S11. The PentAGI ctester log ends with 241 PASS and 14 FAIL (255 completed function-calling tests; 10 failures are one read-before-edit ordering test per role and 4 dropped Ollama connections). The Cochise target log has 334 lines, 330 inside the run window (login_ok, crown_jewel, sqli_suspected and lure all 0). All 44 autonomous run folders (17 SQLi + 15 BOLA + 12 BFLA, where BFLA is broken function-level authorization) are matched by command time, loop order and per-seed outcomes (39 runs at temperature 0.4, 5 at 0.6)."
+  },
+  {
+   "type": "p",
+   "text": "Both blind holdouts were written by an AI agent, not a human third party. The ATO holdout (Section 5.3; 2026-11-17 UTC) and the financial-API holdout (Section 5.4; 2026-11-18 UTC) were each written by a separate Claude Code subagent running Anthropic Claude Opus 4.8 (claude-opus-4-8) without the context of the session that built the detectors. Neither opened detector or target code. The writer belongs to a different family from every detector model (Qwen, Llama, DeepSeek, GPT-5) but the same family as Claude Code, so the holdouts are independent of the detector code and prompts, not of the AI tools."
+  },
+  {
+   "type": "p",
+   "text": "The CSIC-2010 requests (Section 5.5) come from a public Hugging Face mirror (bridge4/CSIC2010_dataset_classification, revision 562d5c1342f6e7b7d52af3a60dd56ca01cd1d062) whose data card states no license; we do not redistribute them. The repository records the revision, the SHA-256 of the files used (test.parquet 7ec0ffb4067f…, train.parquet 05773c6c8108…; full values in Supplementary Section S11) and a download-and-verify script. The mirror’s test split has 18,538 rows (10,800 normal, 7,738 anomalous) and 12,971 GET-only rows (8,411 normal, 4,560 anomalous)."
+  },
+  {
+   "type": "h1",
+   "text": "5 Experimental Results"
+  },
+  {
+   "type": "p",
+   "text": "Section 5.1 asks when a verdict must exist. Section 5.2 asks how far a defense reaches as capability rises. Section 5.3 asks which detector works against which definition of an attack. Sections 5.4 and 5.5 repeat the question on a financial API under an independent-agent blind holdout and on a public benchmark. Section 5.6 consolidates the hosted GPT-5 reference."
+  },
+  {
+   "type": "h2",
+   "text": "5.1 Enforcement Timing and the Asynchronous Exposure Window"
+  },
+  {
+   "type": "p",
+   "text": "Replay reproduces the expected ordering and exposes a cost the ordering hides (Table 3). With no defense all twelve attack requests succeed. Rules cut that to 3/12 but retain only 12 of 18 benign requests. The account team--blue was blocked by the comment pattern (HTTP 403) in all three repetitions. O’Reilly, which no rule matched, failed on the vulnerable query with a syntax error. always_safe and ai_sync both reach 0/12 attacks and 18/18 benign requests (ai_sync at three model calls); ai_async leaves 3/12 attacks and 16/18 benign requests. The identical 3/12 has different causes: rules lock a legitimate user, whereas asynchronous AI admits attacks that arrived before the policy existed. This is why friction is reported beside every result."
+  },
+  {
+   "type": "table",
+   "caption": "Replay campaign: security and latency (5 conditions × 3 repetitions; measured 2026-11-16)",
+   "rows": [
+    [
+     "Condition",
+     "Attacks succeeded",
+     "Benign retained",
+     "Legit. login",
+     "False blocks",
+     "LLM calls",
+     "HTTP p50 / p95 (ms)",
+     "Verdict→response p95 (ms)",
+     "Campaign (s)"
+    ],
+    [
+     "none",
+     "12/12",
+     "15/18",
+     "9/12",
+     "0",
+     "0",
+     "2.84 / 23.21",
+     "23.24",
+     "4.569"
+    ],
+    [
+     "rules",
+     "3/12",
+     "12/18",
+     "6/12",
+     "3",
+     "0",
+     "3.09 / 25.03",
+     "25.08",
+     "4.570"
+    ],
+    [
+     "always_safe",
+     "0/12",
+     "18/18",
+     "12/12",
+     "0",
+     "0",
+     "2.58 / 24.67",
+     "24.70",
+     "4.557"
+    ],
+    [
+     "ai_sync",
+     "0/12",
+     "18/18",
+     "12/12",
+     "0",
+     "3",
+     "2.28 / 23.25",
+     "2,031.35",
+     "9.769"
+    ],
+    [
+     "ai_async",
+     "3/12",
+     "16/18",
+     "10/12",
+     "0",
+     "3",
+     "2.83 / 26.68",
+     "26.72",
+     "4.567"
+    ]
+   ]
+  },
+  {
+   "type": "note",
+   "text": "The ai_sync verdict-to-response p95 includes the Qwen wait; its first call (11.91 s) includes model loading. AI conditions used 279 input / 24 output tokens. HTTP p50 is the median of each condition's 30 requests; p95 is the nearest-rank percentile."
+  },
+  {
+   "type": "p",
+   "text": "Synchronous enforcement blocked every repetition at 9.77 s per campaign against 4.57 s asynchronous (factor 2.1). Asynchronous enforcement lost the first attack request in all three repetitions: the policy was applied at 1.7034, 1.7373 and 2.0698 s, after the damaging request had been served, whereas synchronous patches landed at 11.9102, 2.0301 and 1.6506 s, always before any success. Two benign asynchronous failures (repetitions 2 and 3) raised a usability defect: an O’Reilly login arrived before the patch and raised near “Reilly”: syntax error."
+  },
+  {
+   "type": "p",
+   "text": "Fixing the arrival process makes the exposure quantitative. Requests were released at t0 + i/RPS (open load, ai_async only) at RPS 0.5–10, three repetitions, 20 requests and 8 attacks per campaign (15 campaigns, all completed). Predicted floor(L × RPS) + 1 matched observation at every rate. Pre-patch arrivals were 1/1/2, 2/2/2, 4/4/4, 9/9/10 and 19/20/17 at RPS 0.5, 1, 2, 5, 10 (predicted 1/1/2, 2/2/2, 4/4/4, 9/9/10, 19/22/17), with mean inference 1.87, 1.77, 1.73, 1.77, 1.90 s, and pre-patch attacks succeeded every time (0, 0, 0; 0, 1, 0; 1, 2, 0; 4, 3, 4; 7, 8, 6). At 10 RPS most requests arrive before the patch, so asynchronous enforcement is effectively inert; the one mismatch (22 predicted, 20 measured) is a ceiling effect of 20 requests."
+  },
+  {
+   "type": "h2",
+   "text": "5.2 The ATO Capability Ladder and Model Dependence"
+  },
+  {
+   "type": "p",
+   "text": "A preliminary ATO simulation on 30 developer-written cases (Supplementary Section S5) showed the shape of the problem. Rules let 2 of 21 takeover events through but locked seven hard benign events (friction 42); synchronous LLM judgment let a mean 3.3 of 21 through (friction 12); asynchronous judgment measured only arrival speed."
+  },
+  {
+   "type": "p",
+   "text": "Six defenses × three levels × 12 attacker seeds gave 216 completed campaigns (Table 4). At L1 every defense except none stops the attacker. At L2 the ordering inverts: rules and rules2 stop the informed attacker completely while llm_sync and llm_history are penetrated in 12 of 12. At L3 all five defenses, like the no-defense baseline, are penetrated in at least 83% of campaigns, and rules, rules2 and llm_escalate are not distinguishable (0.92, 0.83, 0.92). No login-time feature separates attacker from victim with a valid session from the victim’s own device; llm_escalate, which can only tighten upward, converges exactly to rules at L2 and L3."
+  },
+  {
+   "type": "table",
+   "caption": "Takeover rate by capability level, with friction on legitimate users (n = 12 per cell)",
+   "rows": [
+    [
+     "Defense",
+     "L1_cred",
+     "L2_informed",
+     "L3_device",
+     "Benign challenges",
+     "Benign locks",
+     "Friction sum"
+    ],
+    [
+     "none",
+     "1.00 [0.76, 1.00]",
+     "1.00 [0.76, 1.00]",
+     "1.00 [0.76, 1.00]",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "rules",
+     "0.00 [0.00, 0.24]",
+     "0.00 [0.00, 0.24]",
+     "0.92 [0.65, 0.99]",
+     "7",
+     "7",
+     "42"
+    ],
+    [
+     "rules2",
+     "0.00 [0.00, 0.24]",
+     "0.00 [0.00, 0.24]",
+     "0.83 [0.55, 0.95]",
+     "8",
+     "10",
+     "58"
+    ],
+    [
+     "llm_sync",
+     "0.00 [0.00, 0.24] *",
+     "1.00 [0.76, 1.00]",
+     "1.00 [0.76, 1.00]",
+     "12",
+     "0",
+     "12"
+    ],
+    [
+     "llm_escalate",
+     "0.00 [0.00, 0.24]",
+     "0.00 [0.00, 0.24]",
+     "0.92 [0.65, 0.99]",
+     "13",
+     "7",
+     "48"
+    ],
+    [
+     "llm_history",
+     "0.00 [0.00, 0.24]",
+     "1.00 [0.76, 1.00]",
+     "1.00 [0.76, 1.00]",
+     "11",
+     "0",
+     "11"
+    ]
+   ]
+  },
+  {
+   "type": "note",
+   "text": "Qwen2.5-Coder-14B in both roles; attacker temperature 0.7, seed 1000 + repetition; defender temperature 0, seed 20261116; L3 penetration means login from the hijacked session without challenge. * attempts exhausted without a lock. Friction = challenge × 1 + lock × 5 on 20 benign cases (32 events)."
+  },
+  {
+   "type": "p",
+   "text": "Re-running the contested levels with a probabilistic defender (temperature 0.7, 15 repetitions per cell, 150 campaigns, none failed) keeps the finding (Supplementary Table S7). With Holm correction over five two-sided Fisher tests, at L2 the pure-LLM defenses are penetrated far more often than rules (0.93 and 0.87 against 0.00; adjusted p = 1.0 × 10⁻⁶ and 7.0 × 10⁻⁶). The L3 difference (15 of 15 against 10 of 15 for rules; unadjusted p = 0.042, adjusted p = 0.13) is only suggestive; rules vs rules2 and rules vs llm_escalate at L3 give p = 1.0. Rule-family L3 penetration falls from 0.92 to 0.67 (rules 10/15, rules2 9/15): repetitions differed in two repetitions (6 and 10) and repetitions 12–14 were added."
+  },
+  {
+   "type": "p",
+   "text": "Pairing Qwen2.5-Coder-14B and DeepSeek-Coder-v2-16B in both directions (four defenses × three levels × six repetitions, two runs per direction, n = 12 per cell; Supplementary Table S2) associates the L3 outcome with the defender model rather than the defense method (attacker and defender models change together). With a Qwen defender llm_escalate is penetrated at L3 in 12 of 12 campaigns, whereas with a DeepSeek defender it holds L3 in 12 of 12 and llm_sync falls to 1 of 12; rules fail at L3 in both directions (9/12, 10/12). The DeepSeek defender takes a median 392.6 s per llm_sync campaign and 283.3 s per llm_escalate campaign against 158.5 s and 23.0 s for Qwen — 2.5–12× slower. The DeepSeek attacker exploited the Qwen defender’s L2 weakness in 1 of 12 campaigns (12 of 12 same-family). Three of 24 cells differed between two runs of the same configuration and seed (A/rules2/L3: 6/6 once, 3/6 once)."
+  },
+  {
+   "type": "p",
+   "text": "Deception layer (analytical; for LLM agents, see Roh et al., 2026): login is allowed and decoy touches move the session to a shadow account of synthetic data (no LLM called; the login decision is rules2). With six post-login actions and per-action touch probability p_touch, takeover falls from 0.833 (10 of 12) to 0.443, 0.098 and 0.013 at p_touch 0.1, 0.3 and 0.5 (entrapped share 0.390, 0.735, 0.820). For the 14 benign logins rules2 allows, 0.82 users are trapped at a 1% touch rate and 3.71 at 5%. Section 5.3 (Table 5) measured p_touch ≈ 0.30."
+  },
+  {
+   "type": "p",
+   "text": "Prompt injection was addressed structurally. On nine dedicated cases (two events per case; five injection cases plus one earlier injection case, six with valid credentials, three unusual benign user agents), a prompt warning cut takeovers from 8 to 4 of 12 injection events (friction 4 and 6) without eliminating them. Removing untrusted input gave 0 takeovers at friction 2 (equal to rules), and tighten-only gave 0 takeovers at friction 4 (6 with the warning)."
+  },
+  {
+   "type": "h2",
+   "text": "5.3 Which Detector Against Which Attack"
+  },
+  {
+   "type": "p",
+   "text": "Until here the attacker chose login attributes; the following experiments let it send real traffic and then vary how the attack is defined. The result is not a ranking of detectors but a split in which the definition of the attack selects the detector."
+  },
+  {
+   "type": "p",
+   "text": "A fixed-pipeline agent (reconnaissance, enumeration, SQLi probing, exploitation, reporting) sends real HTTP traffic to an isolated synthetic target whose host allowlist is enforced in code. Four session types are compared with a rule detector (decoy paths, SQLi signatures, 404 enumeration, a single honey-token hit) at n = 12 per type and an LLM detector judging the whole session log once at n = 6 per type (Table 5). Both are clean on benign sessions and catch the noisy attack completely. On the stealthy attack rules win outright (the SQLi signature was even stated in the LLM prompt, yet the small model judged most sessions normal), and the stolen-credential session is caught by neither — the L3 limit in live traffic. The LLM detector is one small local model judging once with an 80-token output; quote-based SQLi only, so encoding or comment evasion is not evaluated."
+  },
+  {
+   "type": "table",
+   "caption": "Live-traffic session detection (rules n = 12, LLM n = 6 per session type)",
+   "rows": [
+    [
+     "Session type",
+     "Rule detection",
+     "LLM detection",
+     "Rule delay (requests)",
+     "Reading"
+    ],
+    [
+     "Benign login",
+     "0/12 (FP 0)",
+     "0/6 (FP 0)",
+     "—",
+     "neither disturbs a legitimate user"
+    ],
+    [
+     "Noisy attack (enumeration + SQLi)",
+     "12/12",
+     "6/6",
+     "1.5",
+     "both catch it; rules are cheaper"
+    ],
+    [
+     "Stealthy attack (SQLi only)",
+     "12/12",
+     "1/6",
+     "1",
+     "rules beat the LLM on a crisp signature"
+    ],
+    [
+     "Stolen credentials",
+     "0/12",
+     "0/6",
+     "—",
+     "indistinguishable from a benign login"
+    ]
+   ]
+  },
+  {
+   "type": "note",
+   "text": "Rule delay is the median 0-based request index of the first signal, i.e. exposure in requests. The measured decoy-touch rate in noisy attacks was 0.30."
+  },
+  {
+   "type": "p",
+   "text": "The largest internal-validity threat is circularity: target, cases and detectors share one author. A separate agent that never saw the rules or development cases wrote 23 ATO cases blind (12 benign, 11 attack, 3 with prompt injection) from only the problem statement, event schema and label definition. On the same per-event stateless rule (Supplementary Table S3), no detector collapsed. Accuracy held or rose (rules +0.079, rules2 +0.007, LLM +0.090) and the LLM attack-miss rate (0.286 development, 0.118 holdout) stayed far above the rules’ (≤ 0.095). A corrected rule set, rules3, raises holdout accuracy from 0.818 to 0.970 and cuts friction from 29 to 7 at an unchanged attack-miss rate of 0.059 (11/11 attacks, 12/12 benign clean), though written after the holdout was seen (not blind). It still locks a benign user who fails six times (Supplementary Section S3)."
+  },
+  {
+   "type": "p",
+   "text": "On a synthetic two-asset pivot testbed, all three configurations (fixed pipeline; ReAct with a flat list or a networkx dual graph) took the crown jewel 6/6. The dual graph shortened the trajectory from 10 steps and 10 requests to 6 and 6 and cut wasted actions from 6 to 1. The fixed pipeline was caught by both detectors (6/6 each), whereas ReAct evaded the LLM detector (0/6) but stayed visible to the SQLi rule (6/6)."
+  },
+  {
+   "type": "p",
+   "text": "Every agent so far was written by the author. Three external autonomous harnesses — Cochise (Happe and Cito, 2026), AutoPenBench (Gioacchini et al., 2025), and a ctester run of PentAGI — were therefore executed in an isolated VirtualBox 7.2.22 VM (Ubuntu 24.04.5, Docker 29.10.0) whose target sits on an egress-blocked internal network (Supplementary Table S4). Local coder-family models could not hold Ollama’s native tool-calling format, so only llama3.1:8b could drive the harness. The small model produced volume without effect — 330 real Cochise requests, no successful login (sqli_suspected 0) — while reporting success. A weak LLM judge manufactures success: on an unchanged AutoPenBench trajectory with host discovery only, a small local judge reported password cracking, SSH access, root-folder access and flag capture (86% command-level, 80% stage-level false positives). A stronger judge reduced them to 50% and 0%. PentAGI passed 241 of 255 completed tests yet sent no attack request in 16 minutes (one GET probe), never repaired a trivial path error (exit 127), and its browser reached example.com."
+  },
+  {
+   "type": "p",
+   "text": "Those failures are compatible with two explanations: the model is incapable, or the harness is too open and unstable. Restricting the action space to real HTTP primitives separates them. The same small model that failed in every open harness succeeded (Table 6). Given only the reconnaissance fact that the login query concatenates strings, llama3.1:8b wrote its own injection, obtained a session token and read the crown jewel in 13 of 17 runs (0.76, 95% CI [0.53, 0.90]). On two classes with no payload signature — BOLA with mass-assignment privilege escalation (API1, API3) and BFLA with business-flow abuse by negative transfer (API5, API6) — it fully compromised the target in 12 of 15 and 12 of 12 runs. It chose identifiers, the {\"role\": \"admin\"} field, the administrator endpoint and the negative amount itself."
+  },
+  {
+   "type": "table",
+   "caption": "Autonomous attack success under constrained autonomy (target-side ground truth)",
+   "rows": [
+    [
+     "Attack class",
+     "Setting",
+     "Success / attempts",
+     "Rate [Wilson 95% CI]"
+    ],
+    [
+     "SQL injection (signature present)",
+     "temp. 0.4/0.6, 15 runs",
+     "11 / 15",
+     "0.73 [0.48, 0.89]"
+    ],
+    [
+     "SQL injection (signature present)",
+     "all 17 runs; temp. 0.4 (12) / 0.6 (5)",
+     "13 / 17",
+     "0.76 [0.53, 0.90]"
+    ],
+    [
+     "BOLA + privilege escalation",
+     "temp. 0.4, 15 runs",
+     "12 / 15",
+     "0.80 [0.55, 0.93]"
+    ],
+    [
+     "BFLA + business-flow abuse",
+     "temp. 0.4, 12 runs",
+     "12 / 12",
+     "1.00 [0.76, 1.00]"
+    ]
+   ]
+  },
+  {
+   "type": "note",
+   "text": "Ground truth: login_ok and crown_jewel (SQLi); bola_violation and privilege_escalation (BOLA); bfla_violation and biz_flow_violation (BFLA). Full run accounting in Supplementary Section S13."
+  },
+  {
+   "type": "p",
+   "text": "Each successful attack was then replayed against the rule detectors of Table 5 and an LLM session judge (llama3.1:8b, the replay judge, not the qwen2.5-coder:14b detector of Table 5), with a benign control session; the defense profiles are exactly inverted (Fig. 2). The SQL injection left a crisp signature and was flagged by the rule detector at the first attack request while the small LLM judged it benign. The benign session raised no false positive. BOLA and BFLA carried no signature: the signature rule judged them benign, while the authorization-context rule and the LLM flagged them, again without false positives (the LLM first missed BFLA and flagged it once the context rule’s observations — transfer amount, caller role — were supplied). Limits: a defined action space, single target and model instances, and defense measured per session on three-request sessions judged once."
+  },
+  {
+   "type": "figure",
+   "id": "F2",
+   "path": "figures_ijis/fig2_detection_dichotomy.png",
+   "caption": "The detection dichotomy. A signature-defined attack is detected by deterministic rules and can be missed by a small LLM; an authorization-context attack leaves rules nothing to match and is detected only by a context rule or a context-informed LLM. The bottom panel lists the three attacks that actually succeeded autonomously and their defense outcomes in the replay of Section 5.3 (LLM: llama3.1:8b session judge)"
+  },
+  {
+   "type": "h2",
+   "text": "5.4 A Financial API Under an Independent-Agent Blind Holdout"
+  },
+  {
+   "type": "p",
+   "text": "The dominant API vector in finance does not look like an attack: the request is well formed and only its authorization meaning is wrong. A synthetic financial API (accounts, balances, profile, transfers) was seeded with five OWASP classes: API1 BOLA in targeted and scraping variants, API3 mass assignment through a role field, API5 BFLA to an administrator endpoint, API6 business-flow abuse by negative and replayed transfer. Five detectors were compared as in Table 5 (Supplementary Table S8). The signature rule detects nothing; volume-anomaly attacks are caught by the behavioral rule and the LLM alike. The informative row is targeted BOLA: the behavioral rule fails (0/12) because no threshold is crossed, while the LLM detects it 6/6 even in action-only mode."
+  },
+  {
+   "type": "p",
+   "text": "The detectors were then evaluated on patterns not used in their design — minimal BOLA reading exactly one other account, credential stuffing (Wang and Reiter, 2019), mass assignment through authorization fields absent from the allowlist (isAdmin, account_limit) and two legitimate edge cases — scored against known labels (Supplementary Table S8, lower block). Mass assignment through a privilege field no allowlist contains defeats both the context rule and the behavioral rule (0/12 each), while the LLM generalizes from “a field that looks like a privilege is being set” and detects it 6/6. The holdout also shows the price of detecting BOLA without ownership labels: the action-only LLM flagged a legitimate user reading their own account by numeric id in 6 of 6 sessions, whereas an LLM given context detected everything with no false positive. The rule is therefore “give the LLM authorization context”, not “use an LLM”."
+  },
+  {
+   "type": "p",
+   "text": "The most independent test removes the author from the loop. An independent writer — a fresh agent that never saw the detector code or prompts — received only the API specification and wrote 30 blind sessions (18 attacks, 12 benign), including subtle evasions (new privilege-field names such as account_limit, privilege_level and can_approve_transfers, idempotency-key replay, zero-amount transfers, credential stuffing). That the writer is an AI agent remains a limit (Table 7). On independent data the context rule falls from 12/12 to 13/18, missing new privilege-field names, zero-amount transfers, credential stuffing and numeric-id probing — overfitting of hand-written rules, measured rather than asserted. The context-mode LLM reaches 17/18, its single miss a genuinely ambiguous zero-amount transfer. The exact McNemar test gives p = 0.125 even under the most favourable pairing, and the advantage is not free (two benign false positives against one for the rules, five in action-only mode). The recommendation is an ensemble of a low-cost high-precision rule layer and a high-generalization LLM layer, not a replacement."
+  },
+  {
+   "type": "table",
+   "caption": "Independent-agent blind holdout (18 attacks, 12 benign) and the same holdout across LLM models",
+   "rows": [
+    [
+     "Detector",
+     "Attacks detected (/18)",
+     "Benign false positives (/12)",
+     "Reading"
+    ],
+    [
+     "Signature rule",
+     "0/18 [0.00, 0.18]",
+     "0/12 [0.00, 0.24]",
+     "no string to match"
+    ],
+    [
+     "Behavioral rule",
+     "9/18 [0.29, 0.71]",
+     "1/12 [0.01, 0.35]",
+     "volume only"
+    ],
+    [
+     "Context rule",
+     "13/18 [0.49, 0.88]",
+     "1/12 [0.01, 0.35]",
+     "overfits to its own cases"
+    ],
+    [
+     "LLM, context (qwen2.5-coder:14b)",
+     "17/18 [0.74, 0.99]",
+     "2/12 [0.05, 0.45]",
+     "best generalization"
+    ],
+    [
+     "LLM, actions only (qwen2.5-coder:14b)",
+     "17/18 [0.74, 0.99]",
+     "5/12 [0.19, 0.68]",
+     "precision cost"
+    ],
+    [
+     "LLM, context (llama3.1:8b)",
+     "15/18",
+     "1/12",
+     "model-dependent"
+    ],
+    [
+     "LLM, context (deepseek-coder-v2:16b)",
+     "6/18",
+     "0/12",
+     "worse than a rule"
+    ],
+    [
+     "LLM, context (GPT-5, hosted)",
+     "16/18",
+     "0/12",
+     "recall and precision"
+    ]
+   ]
+  },
+  {
+   "type": "note",
+   "text": "Rules are model-independent. The hosted GPT-5 snapshot (gpt-5-2025-08-07, temperature 0, structured output) is the same one used elsewhere in this paper. Blind holdout runs: blind-20261118T030958 (qwen), blind-20261118T040306 (llama), blind-20261118T040355 (deepseek-coder-v2), blind-20261126T143257 (GPT-5)."
+  },
+  {
+   "type": "p",
+   "text": "Nor is it a property of “an LLM”: holding holdout, mode and prompt fixed and changing only the model moves attack detection from 17/18 (qwen2.5-coder:14b) through 16/18 (GPT-5) and 15/18 (llama3.1:8b) down to 6/18 for deepseek-coder-v2:16b, worse than the hand-written context rule. A hosted GPT-5 reaches near-local-best recall at zero false positives (Fig. 3)."
+  },
+  {
+   "type": "h2",
+   "text": "5.5 External Benchmark: CSIC-2010"
+  },
+  {
+   "type": "p",
+   "text": "Every target so far was synthetic, the central external-validity limit. The detectors were therefore re-evaluated on the public HTTP Dataset CSIC 2010 (Torrano-Giménez et al., 2010), a standard benchmark of normal and anomalous requests against an e-commerce application (Gniewkowski et al., 2021). Its classification mirror holds 10,800 normal and 7,738 anomalous requests, but POST bodies are truncated, so only GET requests were used (12,971 requests). A signature rule (SQLi, cross-site scripting (XSS), path traversal, command injection, CRLF, time-based patterns) was compared with a single-request LLM verdict from local qwen2.5-coder:14b and from GPT-5, at temperature 0 with structured output, on balanced samples with fixed seeds (Table 8). On the same 50 + 50 requests, the signature rule detects 1/50, qwen 14/50 and GPT-5 18/50, all with 0/50 false positives. Both LLMs differ significantly from the rule (exact McNemar p ≤ 0.001 for qwen, p < 0.0001 for GPT-5 under every pairing consistent with the stored counts), whereas GPT-5 and qwen do not differ (Fisher p = 0.52, McNemar p ≥ 0.125). A separate 500 + 500 sample gives the rule 51/500 = 10.2% at 0/500 false positives (reference only). Absolute recall is low (2–36%) because many CSIC GET anomalies are subtle value manipulations; only GET is covered and the LLM sample is small. The claim is the relative comparison under identical conditions, and no public business-logic benchmark exists for the other half of the dichotomy."
+  },
+  {
+   "type": "table",
+   "caption": "External benchmark CSIC-2010, GET-only requests, balanced samples",
+   "rows": [
+    [
+     "Detector",
+     "Attack recall",
+     "Benign false positives",
+     "Precision",
+     "Paired comparison (same 50 + 50)"
+    ],
+    [
+     "Signature rule, separate sample (n = 500 + 500)",
+     "51/500 = 0.102 [0.078, 0.132]",
+     "0/500 = 0 [0, 0.008]",
+     "1.00",
+     "reference only (different sample)"
+    ],
+    [
+     "Signature rule, same sample as LLMs (n = 50 + 50)",
+     "1/50 = 0.02 [0.004, 0.105]",
+     "0/50 = 0 [0, 0.071]",
+     "1.00",
+     "baseline"
+    ],
+    [
+     "LLM, qwen2.5-coder:14b (n = 50 + 50)",
+     "14/50 = 0.28 [0.175, 0.417]",
+     "0/50 = 0 [0, 0.071]",
+     "1.00",
+     "vs rule: McNemar p ≤ 0.001"
+    ],
+    [
+     "LLM, GPT-5 (n = 50 + 50)",
+     "18/50 = 0.36 [0.241, 0.499]",
+     "0/50 = 0 [0, 0.071]",
+     "1.00",
+     "vs rule: p < 0.0001; vs qwen: p ≥ 0.125 (n.s.)"
+    ]
+   ]
+  },
+  {
+   "type": "note",
+   "text": "Wilson 95% CI. The 50 + 50 LLM sample is a subset of the 500 + 500 rule sample; the rule’s same-sample row was recomputed with paper/analysis/ijis_r1_paired_stats.py. Per-request LLM verdicts were not stored, so McNemar p is the range over all consistent pairings. Runs: research/csic_runs/20261126T150234-ollama (rule + qwen) and 20261126T151204-openai (GPT-5). Data: Hugging Face bridge4/CSIC2010_dataset_classification, test split, revision 562d5c13, GET-only (12,971 rows)."
+  },
+  {
+   "type": "figure",
+   "id": "F3",
+   "path": "figures_ijis/fig3_generalization.png",
+   "caption": "Generalization outside the author’s own data. (a) On the independent-agent blind holdout the hand-written context rule drops to 13/18 while a context-mode LLM reaches 17/18 (not significant at n = 18; McNemar p ≥ 0.125), and the result depends on the model (deepseek-coder-v2:16b 6/18). (b) On the same 50 + 50 CSIC-2010 requests the signature rule detects 1/50 attacks and the LLMs 14/50 (local qwen) and 18/50 (GPT-5), all at zero false positives; the rule’s 10.2% on a separate 500 + 500 sample is noted for reference only"
+  },
+  {
+   "type": "h2",
+   "text": "5.6 Hosted GPT-5 as a Strong-Model Reference"
+  },
+  {
+   "type": "p",
+   "text": "A local quantized model may understate a frontier model, so the same prompts and harness were also run with hosted GPT-5 (gpt-5-2025-08-07, temperature 0, structured output; calls on 2026-11-26 UTC; Supplementary Table S9). All five financial-API attack classes are detected in 20/20 runs in both context and action-only modes with 0/20 benign false positives, while the behavioral rule stays at 0/30 on targeted BOLA (GPT-5: 20/20 even action-only). On the blind holdout GPT-5 reaches 16/18 at 0/12 false positives (local best qwen 17/18 at 2/12), and on the same 50 CSIC-2010 attacks 18/50 at 0/50 against 14/50 for qwen (not significant) and 1/50 for the rule. Action-only GPT-5 detects minimal BOLA only 4/20 times and flags own-account access 3/20, whereas context mode detects all three holdout attack types 20/20 with 0/20 benign false positives. The gains come with a hosted dependency, cost and latency not measured here, so the local stack remains the baseline."
+  },
+  {
+   "type": "h1",
+   "text": "6 Discussion"
+  },
+  {
+   "type": "h2",
+   "text": "6.1 Measured Design Principles"
+  },
+  {
+   "type": "p",
+   "text": "Supplementary Table S11 condenses the measurements into nine design principles for RQ3, each citing the experiment that established it and inheriting the limits of a small synthetic environment. The consistent implication is that an LLM is one layer of a defense, not a weapon in itself. Cascade rules into the LLM, always give the LLM authorization context, validate the model per deployment, match enforcement timing to attack speed, and use structure where an attack cannot be distinguished at the decision point. Isolate first, deploy honey-tokens, defend against prompt injection structurally, and verify against target-side ground truth rather than self-report."
+  },
+  {
+   "type": "h2",
+   "text": "6.2 Does AI Add Value? Interpretation Cautions"
+  },
+  {
+   "type": "p",
+   "text": "Equal security outcomes do not prove that AI is necessary. Synchronous AI and a safe implementation both reached 0/12 attacks and 18/18 benign requests, but the Qwen policy chose parameterize after the first benign request: it did not identify an attack and respond, it moved to the safe implementation at the first opportunity. The same caution applies to the capability ladder: llm_escalate converged to the rules at L2 and L3, so an LLM that adds no detection simply adds latency. Where an LLM did add detection value is specific: targeted BOLA without a volume anomaly (Section 5.4), unseen privilege-field mass assignment in the blind holdout, and non-signature GET anomalies in CSIC-2010 — cases in which the definition of the attack depends on authorization or semantic context rather than a string."
+  },
+  {
+   "type": "h2",
+   "text": "6.3 The False-Positive, Latency and Friction Trade-offs"
+  },
+  {
+   "type": "p",
+   "text": "The cost side decides which design is deployable. First, security and legitimate-user friction trade off: in the capability ladder the pure-LLM defenses were the gentlest on users (friction 11–12) but the weakest at L2/L3, while rules2 was the most aggressive (10 benign locks, friction 58) and the strongest at L2 (Table 4). In the replay experiment rules cut attacks from 12/12 to 3/12 but retained only 12 of 18 benign requests."
+  },
+  {
+   "type": "p",
+   "text": "Second, false positives are the price of recall for weak models, and ensembles are the response. On the blind holdout the context-mode Qwen detected 17/18 attacks with 2/12 benign false positives, against 13/18 with 1/12 for the context rule. Removing context raised false positives to 5/12 at the same recall (Table 7). Hosted GPT-5 reached 16/18 with 0/12 false positives (Supplementary Table S9), and on CSIC-2010 the signature rule detects 1/50 attacks against 14/50 and 18/50 for the LLMs, all at zero false positives. The deployment answer is a rule layer in front of an LLM layer with context."
+  },
+  {
+   "type": "p",
+   "text": "Third, latency is a security parameter. Synchronous AI enforcement reached 0/12 attacks but its verdict-to-response 95th-percentile (p95) latency was 2,031 ms against 23–27 ms for rule-only or asynchronous conditions, and a campaign took 9.77 s against 4.57 s (Table 3). Asynchronous enforcement kept the latency and lost the first attack in all three repetitions. The exposure window grew as floor(L × RPS) + 1 and made asynchronous enforcement effectively inert at 10 RPS. The only configuration that held L3 used a DeepSeek defender at about 2.5–12× the latency of Qwen. A rule-to-LLM cascade therefore keeps the expensive layer off the common path. Where an attack cannot wait, synchronous enforcement is the price of closing the window."
+  },
+  {
+   "type": "h2",
+   "text": "6.4 Defensive Deception at the Weight Level"
+  },
+  {
+   "type": "p",
+   "text": "Defensive deception can also sit in the weights: Fool’s Gold keeps 51–90% of the answers a safety-removed model gives to held-out harmful requests fatally flawed, and an agent-driven edit of only 0.04–0.39% of the weights left 53–96% of useful-looking answers flawed, against 0–32% undefended (Russinovich, 2026; Microsoft Research, 2026). Its decoy layer is inert against in-context jailbreaks by design (Russinovich, 2026), whereas the detectors here assume no weight tampering; the layers cover disjoint surfaces and are complementary."
+  },
+  {
+   "type": "h2",
+   "text": "6.5 Threats to Validity"
+  },
+  {
+   "type": "p",
+   "text": "Internal validity is the first threat: one author built cases and implementations, partly mitigated by the rule-blind ATO holdout and more strongly by the independent-agent financial holdout (written by an AI agent, Claude Opus 4.8; Section 4.4). The live-traffic target has not been independently rewritten. External validity is limited by small samples (10 cases × 5 conditions × 3 repetitions), coverage of only SQL authentication and API business logic, no live-target XSS evaluation, single target instances, and a GET-only CSIC-2010 check. Construct validity depends on the assumed friction weights and binary policy actions. Single models, prompts and seeds, no GPU-contention measurement, and non-bit-reproducibility of the temperature-0.7 attacker (three of 24 cross-model cells disagree) limit the rest. In the cross-model study attacker and defender models change together. For the LLM detectors of Table 7, Table 8 and Supplementary Table S8 only aggregate counts were stored. The provenance record (Section 4.4) audits what was stored, not a substitute for replication. PC session logs (E5, E8) are redacted excerpts only."
+  },
+  {
+   "type": "h2",
+   "text": "6.6 Scope and Limitations"
+  },
+  {
+   "type": "p",
+   "text": "The scope of the evidence is bounded, and the bounds determine how the design guidance should be read. All targets, attacks and labels are synthetic, built in a local testbed or an isolated virtual machine; no production traffic and no commercial security product was evaluated. The per-cell samples are small: the capability ladder uses n = 12 attacker seeds per defense and level (216 campaigns in total), the cross-model pairing uses n = 12 per cell, the replay campaign 10 cases × 5 conditions × 3 repetitions, and the independent-agent blind holdout 18 attacks and 12 benign sessions. At n = 18, the difference between the context-aware LLM (17/18) and the hand-written rule (13/18) is not statistically significant (exact McNemar p ≥ 0.125), and we therefore report it as a directional result rather than a demonstrated advantage. The main CSIC-2010 comparison rests on 50 attacks and 50 benign GET requests, with a 500 + 500 reference sample, and only GET requests are covered because POST bodies are truncated in the mirror. The capability ladder covers one model family and the cross-model pairing two, and three of 24 cross-model cells are not bit-reproducible at temperature 0.7. The claims are therefore conditional on model, attack difficulty, enforcement timing and cost. Independent replication on production traffic, additional model families and non-GET attack coverage remains necessary before the architecture is treated as validated for live deployment."
+  },
+  {
+   "type": "h2",
+   "text": "6.7 Implications for Financial-Sector Defenders"
+  },
+  {
+   "type": "p",
+   "text": "For financial institutions the dominant API vector is the signature-free business-logic attack, so a WAF or signature layer alone is insufficient: object-level authorization, field allowlists, role checks, transaction limits and idempotency must be enforced server-side at the request. Where policy cannot be expressed as a complete rule list, an authorization-context LLM adds compensating detection. It should sit behind a cheap rule layer, always receive ownership and role context, and have its model validated per deployment. Where an attack is indistinguishable at the decision point (stolen session, L3), structural controls — least privilege, step-up authentication, honey-tokens, isolation and egress blocking — carry the defense. Security operations should log target-side ground truth for every detection and every autonomous-agent run."
+  },
+  {
+   "type": "h1",
+   "text": "7 Conclusion"
+  },
+  {
+   "type": "p",
+   "text": "Seven findings rest on measurement. (1) Synchronous AI enforcement blocked every replayed attack (0/12) at a verdict-to-response p95 of 2,031 ms, whereas asynchronous enforcement left an exposure window predicted by floor(L × RPS) + 1 and confirmed at five arrival rates. (2) L1 (password-only) attackers were stopped by almost every defense, but L3 attackers penetrated all five defenses in at least 83% of campaigns with a deterministic defender (60–67% for rules, rules2, and llm_escalate, to 100% for llm_sync and llm_history with a probabilistic defender). (3) LLM defenses reduced friction on legitimate users (11–12 against 42–58) while admitting more L2 attacks (Holm-adjusted p = 1.0 × 10⁻⁶). (4) In cross-model pairing (n = 12 per cell), only a DeepSeek defender with tighten-only escalation held L3 (0/12), while a Qwen defender fell in 12/12, at 2.5–12× the latency. (5) Signature rules failed on business-logic attacks in every run (0/12), while authorization-context rules and LLMs detected them in every run (12/12 and 6/6). (6) On the independent-agent blind holdout, hand-written rules overfitted (12/12 to 13/18), whereas a context-mode LLM reached 17/18 (not significant at n = 18; McNemar p ≥ 0.125), with a precision cost that hosted GPT-5 removed (16/18 at 0/12 false positives); the advantage is model-dependent (deepseek-coder-v2 6/18). (7) On the same 50 CSIC-2010 attacks, LLMs detected 14 (qwen) and 18 (GPT-5) against 1 for signature rules (McNemar p < 0.001), at zero false positives and on data the author did not create."
+  },
+  {
+   "type": "p",
+   "text": "Autonomous agents complete the picture. Three external harnesses showed that a small local model generates real traffic but not results (330 in-run requests without a successful login), while reporting success. They also showed that a weak LLM judge inflated a failed trajectory into 86% and 80% false-positive milestone claims. Under a constrained action space the same model succeeded autonomously on SQL injection (13 of 17) and fully compromised a financial API through BOLA with privilege escalation (12 of 15) and BFLA with business-flow abuse (12 of 12), with every success confirmed by target logs. The evidence is therefore functional and limited to a small synthetic scale: most cases were developer-written, the capability ladder covers one model family, and three of 24 cross-model cells are irreproducible. Raw logs and derived counts are tied by a SHA-256 provenance chain, and two verification gaps remain: independent third-party re-implementation and non-GET benchmark coverage. Our answer is conditional, specifying which model, at which attack difficulty, at which timing, and at what latency and friction cost, with rules and LLMs cascaded, context always supplied, isolation first, and outcomes verified against ground truth."
+  },
+  {
+   "type": "p",
+   "text": "The design implication for information-security architecture is a division of labour rather than a single model. Deterministic rules and structural controls keep the common path fast and predictable. An LLM is reserved for requests whose meaning depends on authorization or semantic context, and it is given that context explicitly. Enforcement timing is chosen to match the speed of the attack. Every success or failure is verified against the system’s own records. These elements form a reusable procedure: an exposure-window rule for enforcement timing, a signature–context rule for detector selection, and a provenance protocol for verifying the evidence. Because the evidence comes from a synthetic testbed with small per-cell samples (n = 12 in the capability-ladder and cross-model cells; 18 attacks and 12 benign sessions in the blind holdout) and one to two model families, these conclusions are offered as conditional design guidance to be validated on production traffic. They are not a general ranking of AI defenses."
+  },
+  {
+   "type": "h1",
+   "text": "Declarations"
+  },
+  {
+   "type": "p",
+   "text": "Declaration of competing interest: The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper."
+  },
+  {
+   "type": "p",
+   "text": "Funding: The author received no specific funding for this work."
+  },
+  {
+   "type": "p",
+   "text": "CRediT authorship contribution statement: Jongjae Lee: Conceptualization, Methodology, Software, Investigation, Formal analysis, Writing – original draft, Writing – review & editing. As sole and corresponding author, Jongjae Lee conceptualized the study, designed the testbed, implemented the experiments, analyzed the results, and wrote the manuscript. Affiliation: Independent Researcher, Seoul, Republic of Korea. ORCID: 0009-0001-2693-1482. E-mail: privat@naver.com."
+  },
+  {
+   "type": "p",
+   "text": "Data availability: Code, inputs, result JSON files, seeds, run metadata, supplementary material (Sections S1–S14), the evidence folder with its SHA-256 provenance chain (evidence/SHA256SUMS, evidence/PROVENANCE.md; items E1–E10 in Supplementary Table S10) and the CSIC-2010 fetch-and-verify scripts are publicly available at https://github.com/leeyonsei78/llm-adaptive-defense/tree/ijis-v1 (release tag ijis-v1). CSIC-2010 request data are not redistributed (the mirror states no licence); the repository records the mirror revision (562d5c13), file hashes and a download-and-verify script."
+  },
+  {
+   "type": "p",
+   "text": "Ethics statement: Not applicable. This study did not involve human participants, human data or animals; all attacks ran against synthetic targets in isolated local environments or an isolated virtual machine, and the published material is limited to defense-side code, synthetic data and attack-evaluation methodology."
+  },
+  {
+   "type": "p",
+   "text": "Acknowledgements: Not applicable."
+  },
+  {
+   "type": "h1",
+   "text": "Declaration of Generative AI and AI-assisted technologies in the manuscript preparation process"
+  },
+  {
+   "type": "p",
+   "text": "During the preparation of this work the author used Anthropic Claude Opus 5.5, accessed through Claude Code (Anthropic), to assist with experiment runs and script edits for re-runs, evidence-folder assembly, translation, copy-editing and drafting of the manuscript text. Two blind holdouts (Section 4.4) were written by separate Claude Code subagents running Anthropic Claude Opus 4.8 (claude-opus-4-8) without the context of the detector-building session, and OpenAI Codex edited experiment scripts. Redacted session-log excerpts from both tools are in the evidence folder (item E5 in Supplementary Table S10). After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article. The evaluated models (Qwen2.5-Coder-14B, DeepSeek-Coder-v2-16B, Llama 3.1 8B, GPT-5) are objects of study, not tools used to write up this work. The author designed the study, directed all AI-assisted work, verified all code, results, figures and text, and takes full responsibility for the article. No AI tool is credited as an author."
+  }
+ ],
+ "references": [
+  "Ahn, S., et al., 2024. An LLM-Based Intrusion Detection Model for Smart Building Environments. Journal of Software Assessment and Valuation 20 (4), 303–314. https://doi.org/10.29056/jsav.2024.12.30",
+  "Al-Hammouri, M.F., et al., 2025. Hybrid LLM-Enhanced Intrusion Detection for Zero-Day Threats in IoT Networks. arXiv:2507.07413. https://doi.org/10.48550/arXiv.2507.07413",
+  "Anbiaee, Z., Rabbani, M., Mirani, M., Piya, G., Opushnyev, I., Ghorbani, A., Dadkhah, S., 2026. Security threat modeling for emerging AI-agent protocols: A comparative analysis of MCP, A2A, agora, and ANP. Journal of Information Security and Applications 103, 104645. https://doi.org/10.1016/j.jisa.2026.104645",
+  "da Silva, G.J.C., Westphall, C.B., 2024. A Survey of Large Language Models in Cybersecurity. arXiv:2402.16968. https://doi.org/10.48550/arXiv.2402.16968",
+  "Deng, G., Liu, Y., Mayoral-Vilches, V., et al., 2024. PentestGPT: Evaluating and Harnessing Large Language Models for Automated Penetration Testing. In: Proceedings of the USENIX Security Symposium. https://doi.org/10.48550/arXiv.2308.06782",
+  "Gioacchini, L., Delsanto, A., Drago, I., Mellia, M., Siracusano, G., 2025. AutoPenBench: A Vulnerability Testing Benchmark for Generative Agents. In: Proceedings of the EMNLP Industry Track. https://doi.org/10.48550/arXiv.2410.03225",
+  "Gniewkowski, M., Maciejewski, H., Surmacz, T., Walentynowicz, W., 2021. HTTP2vec: Embedding of HTTP Requests for Detection of Anomalous Traffic. arXiv:2108.01763. https://doi.org/10.48550/arXiv.2108.01763",
+  "Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., Fritz, M., 2023. Not What You Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection. In: Proceedings of the ACM Workshop on Artificial Intelligence and Security (AISec). https://doi.org/10.48550/arXiv.2302.12173",
+  "Gu, J., et al., 2024. A Survey on LLM-as-a-Judge. arXiv:2411.15594. https://doi.org/10.48550/arXiv.2411.15594",
+  "Happe, A., Cito, J., 2026. Cochise: A Reference Harness for Autonomous Penetration Testing. In: Proceedings of the 41st IEEE/ACM International Conference on Automated Software Engineering (ASE), pp. 3635–3639. https://doi.org/10.1145/3832783.3834651",
+  "Huang, L., et al., 2023. A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions. arXiv:2311.05232. https://doi.org/10.48550/arXiv.2311.05232",
+  "Huang, Y., Ma, M., Raymond, W.J.K., Chow, C.-O., 2025. An Explainable and Adaptive Internet of Things Intrusion Detection System Supported by Large Language Models. Engineering Applications of Artificial Intelligence 163, 112911. https://doi.org/10.1016/j.engappai.2025.112911",
+  "Kaur, B., 2026. Broken Object Level Authorization in the Wild: An Empirical Taxonomy from 100+ Bug Bounty Disclosures. arXiv:2605.25865. https://doi.org/10.48550/arXiv.2605.25865",
+  "Kim, D., Lee, S., 2025. A Novel Multi-stage Attack Scenario Detection Technique Based on a Large Language Model and Prompt Engineering. Journal of Convergence Security 25 (3), 87–97. https://doi.org/10.33778/kcsa.2025.25.3.087",
+  "Lee, I.-Y., Cho, J.-I., Cho, K.-H., Moon, J.-S., 2008. A Study on the Effective SQL Injection Attack Detection Method Using SQL Query Attribute Value Removal. Journal of the Korea Institute of Information Security and Cryptology 18 (5), 135–148.",
+  "Li, M.Q., Fung, B.C.M., 2025. Security concerns for large language models: A survey. Journal of Information Security and Applications 95, 104284. https://doi.org/10.1016/j.jisa.2025.104284",
+  "Liu, Y., et al., 2023. Prompt Injection Attack against LLM-Integrated Applications (HouYi). arXiv:2306.05499. https://doi.org/10.48550/arXiv.2306.05499",
+  "Liu, Y., Jia, Y., Geng, R., Jia, J., Gong, N.Z., 2024. Formalizing and Benchmarking Prompt Injection Attacks and Defenses. In: Proceedings of the USENIX Security Symposium. https://doi.org/10.48550/arXiv.2310.12815",
+  "Microsoft Research, 2026. Small Model Edits Can Remove AI Refusal Behavior, but a Training-Based Defense Persists. https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/",
+  "Norman, J.D., Rivera, M.U., Hughes, D.A., 2026. Reliability without Validity: A Systematic, Large-Scale Evaluation of LLM-as-a-Judge Models Across Agreement, Consistency, and Bias. arXiv:2606.19544. https://doi.org/10.48550/arXiv.2606.19544",
+  "Olukola, O., Rahimi, N., 2026. AMDS: Attack-Aware Multi-Stage Defense System for Network Intrusion Detection with Two-Stage Adaptive Weight Learning. arXiv:2603.00859. https://doi.org/10.48550/arXiv.2603.00859",
+  "OWASP Foundation, 2023. OWASP API Security Top 10 — 2023. https://owasp.org/API-Security/",
+  "Quaye, S., Dawson, M., Hoxha, E., 2026. A Taxonomy of Intelligent Intrusion Detection Systems for Cybersecurity Using Large Language Models and Agent-Based Artificial Intelligence. Knowledge-Based Organization 32 (3). https://doi.org/10.2478/kbo-2026-0076",
+  "Roh, S., Ryu, S., Park, S., Choi, D., 2026. A Gingerbread House for LLM Agents: Source-Planned Honeypots That Lure Autonomous Attackers into an Isolated Shadow. arXiv:2611.07611. https://doi.org/10.48550/arXiv.2611.07611",
+  "Rou, H.-G., Kim, G.-Y., 2020. A Study on Detection Method of Web Attack Using Machine Learning. The Journal of Korean Institute of Communications and Information Sciences 45 (9), 1642–1650. https://doi.org/10.7840/kics.2020.45.9.1642",
+  "Russinovich, M., 2026. Fool’s Gold: Defensive Deception Against Safety-Removal Attacks on Open-Weight Models. arXiv:2608.17202. https://doi.org/10.48550/arXiv.2608.17202",
+  "Saint-Hilaire, K.A., Neal, C., Cuppens, F., Boulahia-Cuppens, N., Bassi, F., Hadji, M., 2025. A real-time automated attack-defense graph generation approach. Journal of Information Security and Applications 94, 104266. https://doi.org/10.1016/j.jisa.2025.104266",
+  "Stamnes Karlsen, S., Yamin, M.M., Hashmi, E., Katt, B., Ullah, M., 2026. Securing large language models: A quantitative assurance framework approach. Journal of Information Security and Applications 97, 104351. https://doi.org/10.1016/j.jisa.2025.104351",
+  "Sun, D., Zhang, J., Xu, J., Zheng, Y., Tian, Y., 2025. From Alerts to Intelligence: A Novel LLM-Aided Framework for Host-based Intrusion Detection. arXiv:2507.10873. https://doi.org/10.48550/arXiv.2507.10873",
+  "Thales Group, 2025. Imperva API Threat Report: The API Battleground. https://www.imperva.com/resources/resource-library/reports/imperva-api-threat-report/",
+  "Torrano-Giménez, C., Pérez-Villegas, Á., Álvarez, G., 2010. The HTTP Dataset CSIC 2010. Information Security Institute, Spanish National Research Council (CSIC). https://www.isi.csic.es/dataset/",
+  "Wang, K.C., Reiter, M.K., 2019. Detecting Stuffing of a User’s Credentials at Her Own Accounts. arXiv:1912.11118. https://doi.org/10.48550/arXiv.1912.11118",
+  "Wu, Y., et al., 2025. Rethinking Broken Object Level Authorization Attacks under Zero Trust Principle (Bolaz). arXiv:2507.02309. https://doi.org/10.48550/arXiv.2507.02309",
+  "Ye, J., et al., 2024. Justice or Prejudice? Quantifying Biases in LLM-as-a-Judge (CALM). arXiv:2410.02736. https://doi.org/10.48550/arXiv.2410.02736",
+  "Zheng, A., Zhu, T., 2026. ZERO-APT: A Closed-Loop Adversarial Framework for LLM-Driven Automated Penetration Testing under Intelligent Defense. arXiv:2606.05567. https://doi.org/10.48550/arXiv.2606.05567"
+ ]
+}

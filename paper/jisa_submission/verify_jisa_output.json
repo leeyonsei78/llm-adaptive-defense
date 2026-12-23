@@ -1,0 +1,211 @@
+{
+ "results": [
+  {
+   "check": "all required package files present",
+   "pass": true,
+   "detail": "ok"
+  },
+  {
+   "check": "forbidden literals in the JISA package = 0 (prior journal names, rejection traces)",
+   "pass": true,
+   "detail": "0 hits"
+  },
+  {
+   "check": "abstract word count <= 250",
+   "pass": true,
+   "detail": "243 words"
+  },
+  {
+   "check": "abstract in manuscript DOCX equals source JSON",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "keywords 1–7",
+   "pass": true,
+   "detail": "6 keywords: ['Large language models', 'Adaptive defense architecture', 'Account takeover', 'Policy enforcement timing', 'API business-logic attacks', 'Authentication and access control']"
+  },
+  {
+   "check": "keywords line present in manuscript DOCX",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "highlights: 3–5 bullets",
+   "pass": true,
+   "detail": "5 bullets"
+  },
+  {
+   "check": "each highlight <= 85 characters",
+   "pass": true,
+   "detail": "max 83 chars: [83, 82, 82, 76, 74]"
+  },
+  {
+   "check": "highlights DOCX equals markdown",
+   "pass": true,
+   "detail": "docx=5 md=5"
+  },
+  {
+   "check": "highlights JSON equals markdown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "Declaration of Generative AI sits immediately before References",
+   "pass": true,
+   "detail": "heading index 132, References index 134, paragraphs between=1"
+  },
+  {
+   "check": "AI declaration names Anthropic Claude Opus 5.5",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "AI declaration records Claude Opus 4.8 holdout subagents and OpenAI Codex",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "JSON block order: AI heading then declaration paragraph(s) last, before References",
+   "pass": true,
+   "detail": "['h1', 'p']"
+  },
+  {
+   "check": "no leftover numeric [n] citations in body",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "reference list alphabetical (author–year style)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "reference list not numbered",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "check": "every reference has a year",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "every reference is cited in the body (surname + year)",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "parenthetical author–year citations resolve to reference entries",
+   "pass": true,
+   "detail": "39 items; unresolved=[]"
+  },
+  {
+   "check": "narrative author–year citations resolve to reference entries",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "all 4-digit years in body belong to a reference entry",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "manuscript DOCX contains 'Jongjae Lee'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX contains 'Independent Researcher, Seoul, Republic of Korea'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX contains 'privat@naver.com'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX contains '0009-0001-2693-1482'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX contains 'Adaptive Large Language Model-Based Defense Against AI-Drive'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript title equals expected JISA title",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX structure: 8 tables, 3 inline figures",
+   "pass": true,
+   "detail": "tables=8 figures=3"
+  },
+  {
+   "check": "manuscript DOCX has section/label 'Declarations'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX has section/label 'Declaration of competing interest'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX has section/label 'Data availability'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX has section/label 'Ethics statement'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX has section/label 'References'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX has no \"Online Resource\" wording (Springer term)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "author biography <= 100 words",
+   "pass": true,
+   "detail": "55 words"
+  },
+  {
+   "check": "biography docx contains the biography text",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "cover letter requests subscription model ($0)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "cover letter mentions recent JISA works (4 surnames)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "cover letter states independent researcher status",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "cover letter DOCX built from the markdown (key sentence present)",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "passed": 41,
+ "failed": 0
+}
