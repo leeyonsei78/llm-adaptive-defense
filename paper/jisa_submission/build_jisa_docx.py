@@ -220,7 +220,11 @@ def add_figure(doc, path, caption, flabel, base_dir, width_cm=14.5):
     pf = p.paragraph_format
     pf.space_before = Pt(10); pf.space_after = Pt(3); pf.keep_with_next = True
     run = p.add_run()
-    run.add_picture(os.path.join(base_dir, path), width=Cm(width_cm))
+    fig_path = os.path.join(base_dir, path)
+    if not os.path.exists(fig_path):
+        # Block paths are neutral (figures/...); the upload figures sit next to this builder.
+        fig_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), f'Figure_{flabel}.png')
+    run.add_picture(fig_path, width=Cm(width_cm))
     cp = doc.add_paragraph()
     cp.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     cpf = cp.paragraph_format
@@ -258,10 +262,9 @@ def build(data_path, out_path, base_dir):
     cp = doc.core_properties
     cp.title = front['title']
     cp.author = front['author']
-    cp.subject = 'Journal of Information Security and Applications (Elsevier) — submission manuscript (prepared 2026-12-24)'
+    cp.subject = 'Manuscript (prepared 2026-12-24)'
     cp.keywords = front['keywords']
-    cp.comments = ('Manuscript prepared for submission to the Journal of Information Security and Applications; '
-                   'single anonymized review; subscription model.')
+    cp.comments = 'Single anonymized review; subscription model.'
 
     # ---------------- Title block ----------------
     add_par(doc, front['title'], size=16, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT,

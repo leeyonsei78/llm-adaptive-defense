@@ -6,7 +6,7 @@
    "detail": "ok"
   },
   {
-   "check": "forbidden literals in the JISA package = 0 (prior journal names, rejection traces)",
+   "check": "forbidden literals in the submission package = 0 (prior journal names, acronyms, legacy paths, rejection traces)",
    "pass": true,
    "detail": "0 hits"
   },

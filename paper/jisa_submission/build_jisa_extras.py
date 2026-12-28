@@ -112,7 +112,7 @@ def build_cover_letter(md_path, out_path):
         else:
             par(doc, ln.strip(), size=11, align=WD_ALIGN_PARAGRAPH.JUSTIFY, after=8)
         i += 1
-    doc.core_properties.title = 'Cover Letter — Journal of Information Security and Applications'
+    doc.core_properties.title = 'Cover Letter'
     doc.save(out_path)
     print('saved', out_path)
 
@@ -176,10 +176,13 @@ def patch_supplementary(src, out):
             repl.append(('This file is the Electronic Supplementary Material (Online Resource 1) for the article',
                          'This file is the Supplementary Material for the article'))
             repl.append(('submitted to Applied Intelligence (Springer Nature)',
-                         'submitted to the Journal of Information Security and Applications'))
+                         'submitted for publication'))
             repl.append((old_title, new_title))
+        elif t == 'Applied Intelligence (Springer Nature)':
+            # Journal-neutral draft: drop the journal-name line entirely.
+            repl.append(('Applied Intelligence (Springer Nature)', ''))
         elif 'Applied Intelligence (Springer Nature)' in t:
-            repl.append(('Applied Intelligence (Springer Nature)', 'Journal of Information Security and Applications'))
+            repl.append(('Applied Intelligence (Springer Nature)', ''))
         elif t == old_title:
             repl.append((old_title, new_title))
         elif t.startswith('Generative AI tools were used in this work as follows. Claude Code (Anthropic) was used'):
@@ -194,22 +197,40 @@ def patch_supplementary(src, out):
         for row in tb.rows:
             for cell in row.cells:
                 for p in cell.paragraphs:
-                    for old, new in ((old_title, new_title), ('Applied Intelligence (Springer Nature)', 'Journal of Information Security and Applications')):
+                    for old, new in ((old_title, new_title), ('Applied Intelligence (Springer Nature)', '')):
                         if replace_in_paragraph(p, old, new):
                             n += 1
-    doc.core_properties.title = 'Supplementary Material — Journal of Information Security and Applications'
+    # neutral links/paths everywhere in the document text (paragraphs + tables)
+    neutral = [
+        ('paper/analysis/ijis_r1_paired_stats.py', 'paper/analysis/paired_stats.py'),
+        ('figures_ijis/', 'figures/'),
+        ('tree/ijis-v1', 'tree/artifact-v1'),
+        ('release tag ijis-v1', 'release tag artifact-v1'),
+        ('ijis-v1', 'artifact-v1'),
+    ]
+    all_pars = list(doc.paragraphs)
+    for tb in doc.tables:
+        for row in tb.rows:
+            for cell in row.cells:
+                all_pars.extend(cell.paragraphs)
+    for p in all_pars:
+        for old, new in neutral:
+            if replace_in_paragraph(p, old, new):
+                n += 1
+    doc.core_properties.title = 'Supplementary Material'
+    doc.core_properties.subject = 'Supplementary Material for the manuscript'
+    doc.core_properties.comments = 'Supplementary material for the manuscript; prepared 2026-12-24.'
     doc.save(out)
     print('saved', out, 'replacements', n)
 
 
-def copy_figures(outdir, paper_dir):
-    pairs = [
-        ('figures_ijis/fig1_cascade_timing.png', 'Figure_1.png'),
-        ('figures_ijis/fig2_detection_dichotomy.png', 'Figure_2.png'),
-        ('figures_ijis/fig3_generalization.png', 'Figure_3.png'),
-    ]
-    for src, dst in pairs:
-        shutil.copyfile(os.path.join(paper_dir, src), os.path.join(outdir, dst))
+def copy_figures(outdir):
+    # Paper/jisa_submission/Figure_1..3.png are the upload figures; copy them out unless already there.
+    for i in (1, 2, 3):
+        src = os.path.join(BASE, f'Figure_{i}.png')
+        dst = os.path.join(outdir, f'Figure_{i}.png')
+        if os.path.abspath(src) != os.path.abspath(dst):
+            shutil.copyfile(src, dst)
     print('copied 3 figures')
 
 
@@ -222,4 +243,4 @@ if __name__ == '__main__':
     build_bio(os.path.join(BASE, 'author_biography_jisa.md'), os.path.join(outdir, 'author_biography_jisa.docx'))
     patch_supplementary(os.path.join(paper_dir, 'alt_applied_intelligence', 'supplementary_AppliedIntelligence.docx'),
                         os.path.join(outdir, 'supplementary_jisa.docx'))
-    copy_figures(outdir, paper_dir)
+    copy_figures(outdir)

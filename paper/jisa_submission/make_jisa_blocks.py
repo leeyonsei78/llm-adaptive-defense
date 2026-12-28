@@ -82,7 +82,7 @@ NEW_HIGHLIGHTS = [
 NEW_INTRO_1 = (
     "Artificial intelligence is changing both sides of cyber defense: attackers use large "
     "language models (LLMs) to generate adaptive, automated intrusions, while defenders place "
-    "LLMs inside detection pipelines. Recent work in this journal surveys the security concerns "
+    "LLMs inside detection pipelines. Recent work in this area surveys the security concerns "
     "of LLMs (Li and Fung, 2025), generates attack–defense graphs in real time (Saint-Hilaire et "
     "al., 2025), threat-models AI-agent protocols (Anbiaee et al., 2026), and proposes a "
     "quantitative assurance framework for securing LLMs (Stamnes Karlsen et al., 2026). These "
@@ -122,16 +122,16 @@ NEW_CONTRIBUTIONS = (
 
 NEW_ROADMAP = (
     "Section 2 positions the work against related research, including recent studies in this "
-    "journal; Sections 3 and 4 describe the threat model, system design and experimental setup. "
+    "area; Sections 3 and 4 describe the threat model, system design and experimental setup. "
     "Section 5 presents measured results only, and Section 6 distinguishes recommendations from "
     "measurements and states threats to validity. The Supplementary material (Sections S1–S14, "
     "Tables S1–S11) carries the detailed tables and analyses cited in the text."
 )
 
-NEW_JISA_H2 = "2.6 Recent Work in the Journal of Information Security and Applications"
+NEW_JISA_H2 = "2.6 Recent Work on LLM Security Assurance and Evaluation"
 
 NEW_JISA_P1 = (
-    "Recent work in this journal maps the security problem that this paper measures. Li and Fung "
+    "Recent work in this area maps the security problem that this paper measures. Li and Fung "
     "(2025) survey security concerns for large language models and categorize threats into "
     "inference-time prompt manipulation, training-time attacks, misuse by malicious actors and "
     "the inherent risks of autonomous LLM agents, together with defenses and their limitations. "
@@ -192,7 +192,7 @@ NEW_DECLARATIONS = [
           "material (Sections S1–S14), the evidence folder with its SHA-256 provenance chain "
           "(evidence/SHA256SUMS, evidence/PROVENANCE.md; items E1–E10 in Supplementary Table S10) "
           "and the CSIC-2010 fetch-and-verify scripts are publicly available at "
-          "https://github.com/leeyonsei78/llm-adaptive-defense/tree/ijis-v1 (release tag ijis-v1). "
+          "https://github.com/leeyonsei78/llm-adaptive-defense/tree/artifact-v1 (release tag artifact-v1). "
           "CSIC-2010 request data are not redistributed (the mirror states no licence); the "
           "repository records the mirror revision (562d5c13), file hashes and a download-and-verify "
           "script."),
@@ -295,8 +295,18 @@ CITE_REPL = [
 ]
 
 
+# Prior-submission traces neutralized in every text field (links, paths, file names).
+TRACE_REPL = [
+    ("paper/analysis/ijis_r1_paired_stats.py", "paper/analysis/paired_stats.py"),
+    ("figures_ijis/", "figures/"),
+    ("tree/ijis-v1", "tree/artifact-v1"),
+    ("release tag ijis-v1", "release tag artifact-v1"),
+    ("ijis-v1", "artifact-v1"),
+]
+
+
 def apply_text_edits(s):
-    for old, new in CITE_REPL:
+    for old, new in CITE_REPL + TRACE_REPL:
         s = s.replace(old, new)
     return s
 
@@ -348,6 +358,8 @@ def build():
         for k in ('text', 'caption'):
             if isinstance(b.get(k), str):
                 b[k] = apply_text_edits(b[k])
+        if isinstance(b.get('path'), str):
+            b['path'] = b['path'].replace('figures_ijis/', 'figures/')
         if b['type'] == 'table':
             for row in b['rows']:
                 for j, cell in enumerate(row):
@@ -380,6 +392,11 @@ def build():
             print('WARN forbidden-ish:', w)
     if re.search(r'\bAPIN\b', joined) or re.search(r'\bTDSC\b', joined):
         print('WARN APIN/TDSC token present')
+    for w in ['IJIS', 'JISA', 'JISAS', 'KSII', 'TIIS']:
+        if re.search(r'\b' + w + r'\b', joined):
+            print('WARN prior-journal token present:', w)
+    if 'ijis' in joined.lower() or 'figures_ijis' in joined:
+        print('WARN legacy ijis path or link present')
 
 
 if __name__ == '__main__':

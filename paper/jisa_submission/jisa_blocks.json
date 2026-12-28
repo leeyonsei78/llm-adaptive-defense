@@ -24,7 +24,7 @@
   },
   {
    "type": "p",
-   "text": "Artificial intelligence is changing both sides of cyber defense: attackers use large language models (LLMs) to generate adaptive, automated intrusions, while defenders place LLMs inside detection pipelines. Recent work in this journal surveys the security concerns of LLMs (Li and Fung, 2025), generates attack–defense graphs in real time (Saint-Hilaire et al., 2025), threat-models AI-agent protocols (Anbiaee et al., 2026), and proposes a quantitative assurance framework for securing LLMs (Stamnes Karlsen et al., 2026). These studies map threats or assess assurance; none measures when a defensive verdict must exist. Turning these models into a dependable adaptive defense is an information-security design problem: the system must decide which layer (a deterministic rule or an LLM reasoning over authorization context) should judge a request, and how far enforcement can be deferred before the attack succeeds (Quaye et al., 2026). LLM-based intrusion detection studies (Al-Hammouri et al., 2025; Sun et al., 2025; Huang et al., 2025) focus on detection accuracy. The influence of inference latency, model choice, and attack difficulty on the outcome of a deployed defense has not been measured across conditions."
+   "text": "Artificial intelligence is changing both sides of cyber defense: attackers use large language models (LLMs) to generate adaptive, automated intrusions, while defenders place LLMs inside detection pipelines. Recent work in this area surveys the security concerns of LLMs (Li and Fung, 2025), generates attack–defense graphs in real time (Saint-Hilaire et al., 2025), threat-models AI-agent protocols (Anbiaee et al., 2026), and proposes a quantitative assurance framework for securing LLMs (Stamnes Karlsen et al., 2026). These studies map threats or assess assurance; none measures when a defensive verdict must exist. Turning these models into a dependable adaptive defense is an information-security design problem: the system must decide which layer (a deterministic rule or an LLM reasoning over authorization context) should judge a request, and how far enforcement can be deferred before the attack succeeds (Quaye et al., 2026). LLM-based intrusion detection studies (Al-Hammouri et al., 2025; Sun et al., 2025; Huang et al., 2025) focus on detection accuracy. The influence of inference latency, model choice, and attack difficulty on the outcome of a deployed defense has not been measured across conditions."
   },
   {
    "type": "p",
@@ -40,7 +40,7 @@
   },
   {
    "type": "p",
-   "text": "Section 2 positions the work against related research, including recent studies in this journal; Sections 3 and 4 describe the threat model, system design and experimental setup. Section 5 presents measured results only, and Section 6 distinguishes recommendations from measurements and states threats to validity. The Supplementary material (Sections S1–S14, Tables S1–S11) carries the detailed tables and analyses cited in the text."
+   "text": "Section 2 positions the work against related research, including recent studies in this area; Sections 3 and 4 describe the threat model, system design and experimental setup. Section 5 presents measured results only, and Section 6 distinguishes recommendations from measurements and states threats to validity. The Supplementary material (Sections S1–S14, Tables S1–S11) carries the detailed tables and analyses cited in the text."
   },
   {
    "type": "h1",
@@ -88,11 +88,11 @@
   },
   {
    "type": "h2",
-   "text": "2.6 Recent Work in the Journal of Information Security and Applications"
+   "text": "2.6 Recent Work on LLM Security Assurance and Evaluation"
   },
   {
    "type": "p",
-   "text": "Recent work in this journal maps the security problem that this paper measures. Li and Fung (2025) survey security concerns for large language models and categorize threats into inference-time prompt manipulation, training-time attacks, misuse by malicious actors and the inherent risks of autonomous LLM agents, together with defenses and their limitations. Saint-Hilaire et al. (2025) generate attack–defense graphs automatically in real time from monitored alerts, using a vulnerability ontology and countermeasure selection to instantiate incident-response actions, and evaluate the approach on industrial infrastructure scenarios. Anbiaee et al. (2026) develop a structured threat model and a qualitative risk-assessment framework for four emerging AI-agent communication protocols (MCP, A2A, Agora and ANP), with a measurement-driven MCP case study. Stamnes Karlsen et al. (2026) propose a quantitative security assurance framework for LLM applications that maps security requirements and vulnerabilities to measurable scores and five assurance levels."
+   "text": "Recent work in this area maps the security problem that this paper measures. Li and Fung (2025) survey security concerns for large language models and categorize threats into inference-time prompt manipulation, training-time attacks, misuse by malicious actors and the inherent risks of autonomous LLM agents, together with defenses and their limitations. Saint-Hilaire et al. (2025) generate attack–defense graphs automatically in real time from monitored alerts, using a vulnerability ontology and countermeasure selection to instantiate incident-response actions, and evaluate the approach on industrial infrastructure scenarios. Anbiaee et al. (2026) develop a structured threat model and a qualitative risk-assessment framework for four emerging AI-agent communication protocols (MCP, A2A, Agora and ANP), with a measurement-driven MCP case study. Stamnes Karlsen et al. (2026) propose a quantitative security assurance framework for LLM applications that maps security requirements and vulnerabilities to measurable scores and five assurance levels."
   },
   {
    "type": "p",
@@ -249,7 +249,7 @@
   {
    "type": "figure",
    "id": "F1",
-   "path": "figures_ijis/fig1_cascade_timing.png",
+   "path": "figures/fig1_cascade_timing.png",
    "caption": "Defense placement, the rule → LLM cascade, and enforcement timing. (a) Rules absorb signature attacks at no inference cost; only ambiguous traffic reaches the LLM layer, which receives the authorization context. (b) A synchronous verdict precedes the response and costs one inference; an asynchronous policy applies after k = floor(L × RPS) + 1 requests were already served"
   },
   {
@@ -274,7 +274,7 @@
   },
   {
    "type": "p",
-   "text": "A ratio x/N means x of N occurrences; for attack success lower is better, for legitimate sessions retained higher is better. Proportions carry Wilson 95% confidence intervals (CIs); overlapping intervals do not establish a difference. Independent-sample comparisons use two-sided Fisher exact tests with Holm correction over the stated family. Where two detectors judged the same items, we use the exact McNemar test and, because per-item LLM verdicts were not stored, report the range of p over every pairing consistent with the stored counts (paper/analysis/ijis_r1_paired_stats.py). Repeated runs of one identical request sequence by a deterministic detector are run-to-run consistency k/n, not independent samples. Friction (allow 0, challenge 1, lock 5) is reported beside every security result; ground truth is the target-side record, never a model’s statement; “FP” marks false positives on benign sessions. For the LLM detectors of Table 7, Table 8 and Supplementary Table S8 only aggregate counts were stored (Section 6.5)."
+   "text": "A ratio x/N means x of N occurrences; for attack success lower is better, for legitimate sessions retained higher is better. Proportions carry Wilson 95% confidence intervals (CIs); overlapping intervals do not establish a difference. Independent-sample comparisons use two-sided Fisher exact tests with Holm correction over the stated family. Where two detectors judged the same items, we use the exact McNemar test and, because per-item LLM verdicts were not stored, report the range of p over every pairing consistent with the stored counts (paper/analysis/paired_stats.py). Repeated runs of one identical request sequence by a deterministic detector are run-to-run consistency k/n, not independent samples. Friction (allow 0, challenge 1, lock 5) is reported beside every security result; ground truth is the target-side record, never a model’s statement; “FP” marks false positives on benign sessions. For the LLM detectors of Table 7, Table 8 and Supplementary Table S8 only aggregate counts were stored (Section 6.5)."
   },
   {
    "type": "h2",
@@ -290,7 +290,7 @@
   },
   {
    "type": "p",
-   "text": "Local defender models run at temperature 0 with a fixed seed. The adaptive attacker runs at temperature 0.7 with seed 1000 + repetition, and nondeterminism is measured separately (Section 5.2; Supplementary Table S7). The hosted model is pinned to gpt-5-2025-08-07 with call dates recorded (2026-11-26 UTC). Code, inputs, results, seeds and run metadata are in the public repository (release tag ijis-v1)."
+   "text": "Local defender models run at temperature 0 with a fixed seed. The adaptive attacker runs at temperature 0.7 with seed 1000 + repetition, and nondeterminism is measured separately (Section 5.2; Supplementary Table S7). The hosted model is pinned to gpt-5-2025-08-07 with call dates recorded (2026-11-26 UTC). Code, inputs, results, seeds and run metadata are in the public repository (release tag artifact-v1)."
   },
   {
    "type": "p",
@@ -629,7 +629,7 @@
   {
    "type": "figure",
    "id": "F2",
-   "path": "figures_ijis/fig2_detection_dichotomy.png",
+   "path": "figures/fig2_detection_dichotomy.png",
    "caption": "The detection dichotomy. A signature-defined attack is detected by deterministic rules and can be missed by a small LLM; an authorization-context attack leaves rules nothing to match and is detected only by a context rule or a context-informed LLM. The bottom panel lists the three attacks that actually succeeded autonomously and their defense outcomes in the replay of Section 5.3 (LLM: llama3.1:8b session judge)"
   },
   {
@@ -767,12 +767,12 @@
   },
   {
    "type": "note",
-   "text": "Wilson 95% CI. The 50 + 50 LLM sample is a subset of the 500 + 500 rule sample; the rule’s same-sample row was recomputed with paper/analysis/ijis_r1_paired_stats.py. Per-request LLM verdicts were not stored, so McNemar p is the range over all consistent pairings. Runs: research/csic_runs/20261126T150234-ollama (rule + qwen) and 20261126T151204-openai (GPT-5). Data: Hugging Face bridge4/CSIC2010_dataset_classification, test split, revision 562d5c13, GET-only (12,971 rows)."
+   "text": "Wilson 95% CI. The 50 + 50 LLM sample is a subset of the 500 + 500 rule sample; the rule’s same-sample row was recomputed with paper/analysis/paired_stats.py. Per-request LLM verdicts were not stored, so McNemar p is the range over all consistent pairings. Runs: research/csic_runs/20261126T150234-ollama (rule + qwen) and 20261126T151204-openai (GPT-5). Data: Hugging Face bridge4/CSIC2010_dataset_classification, test split, revision 562d5c13, GET-only (12,971 rows)."
   },
   {
    "type": "figure",
    "id": "F3",
-   "path": "figures_ijis/fig3_generalization.png",
+   "path": "figures/fig3_generalization.png",
    "caption": "Generalization outside the author’s own data. (a) On the independent-agent blind holdout the hand-written context rule drops to 13/18 while a context-mode LLM reaches 17/18 (not significant at n = 18; McNemar p ≥ 0.125), and the result depends on the model (deepseek-coder-v2:16b 6/18). (b) On the same 50 + 50 CSIC-2010 requests the signature rule detects 1/50 attacks and the LLMs 14/50 (local qwen) and 18/50 (GPT-5), all at zero false positives; the rule’s 10.2% on a separate 500 + 500 sample is noted for reference only"
   },
   {
@@ -885,7 +885,7 @@
   },
   {
    "type": "p",
-   "text": "Data availability: Code, inputs, result JSON files, seeds, run metadata, supplementary material (Sections S1–S14), the evidence folder with its SHA-256 provenance chain (evidence/SHA256SUMS, evidence/PROVENANCE.md; items E1–E10 in Supplementary Table S10) and the CSIC-2010 fetch-and-verify scripts are publicly available at https://github.com/leeyonsei78/llm-adaptive-defense/tree/ijis-v1 (release tag ijis-v1). CSIC-2010 request data are not redistributed (the mirror states no licence); the repository records the mirror revision (562d5c13), file hashes and a download-and-verify script."
+   "text": "Data availability: Code, inputs, result JSON files, seeds, run metadata, supplementary material (Sections S1–S14), the evidence folder with its SHA-256 provenance chain (evidence/SHA256SUMS, evidence/PROVENANCE.md; items E1–E10 in Supplementary Table S10) and the CSIC-2010 fetch-and-verify scripts are publicly available at https://github.com/leeyonsei78/llm-adaptive-defense/tree/artifact-v1 (release tag artifact-v1). CSIC-2010 request data are not redistributed (the mirror states no licence); the repository records the mirror revision (562d5c13), file hashes and a download-and-verify script."
   },
   {
    "type": "p",

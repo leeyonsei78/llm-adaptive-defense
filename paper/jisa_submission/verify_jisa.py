@@ -42,8 +42,10 @@ REQUIRED_FILES = CONTENT_FILES + [
     'Figure_1.png', 'Figure_2.png', 'Figure_3.png',
 ]
 
-FORBIDDEN_SUBSTR = ['Applied Intelligence', 'Springer', 'Yonsei', '연세', 'TBD', 'PLACEHOLDER']
-FORBIDDEN_TOKEN = ['APIN', 'TDSC']
+FORBIDDEN_SUBSTR = ['Applied Intelligence', 'Springer', 'Yonsei', '연세', 'TBD', 'PLACEHOLDER',
+                   # prior-journal traces that tripped the 2026-12-24 package (legacy tag/path forms)
+                   'ijis', 'figures_ijis']
+FORBIDDEN_TOKEN = ['APIN', 'TDSC', 'IJIS', 'JISA', 'JISAS', 'KSII', 'TIIS']
 
 TITLE = ('Adaptive Large Language Model-Based Defense Against AI-Driven Attacks: '
          'Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy')
@@ -96,7 +98,7 @@ def main():
         for w in FORBIDDEN_TOKEN:
             for m in re.finditer(r'\b' + w + r'\b', txt):
                 hits.append(f'{fn}: {w} …{txt[max(0,m.start()-30):m.end()+30]!r}')
-    check('forbidden literals in the JISA package = 0 (prior journal names, rejection traces)',
+    check('forbidden literals in the submission package = 0 (prior journal names, acronyms, legacy paths, rejection traces)',
           not hits, hits[:8] if hits else '0 hits')
 
     # ---------- 2. abstract / keywords / highlights ----------

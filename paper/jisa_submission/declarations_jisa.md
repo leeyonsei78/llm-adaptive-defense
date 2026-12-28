@@ -22,7 +22,7 @@ As sole and corresponding author, Jongjae Lee conceptualized the study, designed
 
 ## Data availability (Research Data — Option C)
 
-Code, inputs, result JSON files, seeds, run metadata, supplementary material (Sections S1–S14), the evidence folder with its SHA-256 provenance chain (`evidence/SHA256SUMS`, `evidence/PROVENANCE.md`; items E1–E10 in Supplementary Table S10) and the CSIC-2010 fetch-and-verify scripts are publicly available at https://github.com/leeyonsei78/llm-adaptive-defense/tree/ijis-v1 (release tag `ijis-v1`).
+Code, inputs, result JSON files, seeds, run metadata, supplementary material (Sections S1–S14), the evidence folder with its SHA-256 provenance chain (`evidence/SHA256SUMS`, `evidence/PROVENANCE.md`; items E1–E10 in Supplementary Table S10) and the CSIC-2010 fetch-and-verify scripts are publicly available at https://github.com/leeyonsei78/llm-adaptive-defense/tree/artifact-v1 (release tag `artifact-v1`).
 
 CSIC-2010 request data are not redistributed (the mirror states no licence); the repository records the mirror revision (`562d5c13`), file hashes and a download-and-verify script.
 
