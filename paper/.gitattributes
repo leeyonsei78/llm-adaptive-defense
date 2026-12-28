@@ -1,0 +1,6 @@
+# Keep the checksum list and analysis scripts byte-identical on every platform
+# (no CRLF conversion), so that `cd paper && sha256sum -c SHA256SUMS_artifact_v1`
+# passes on Windows clones too.
+SHA256SUMS_artifact_v1 -text
+figures/*.py -text
+analysis/* -text
