@@ -1,10 +1,12 @@
-# Declarations — Journal of Information Security and Applications
+# Declarations — Expert Systems (Wiley)
 
-**Manuscript:** Adaptive Large Language Model-Based Defense Against AI-Driven Attacks: Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy
+**Manuscript:** Adaptive Large Language Model-Based Defense Against Artificial-Intelligence-Driven Attacks: Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy
+
+**Journal:** Expert Systems (Wiley) · Track 2: Artificial Intelligence and Practical Applications · Free Format submission
 
 **Author (sole and corresponding):** Jongjae Lee, Independent Researcher, Seoul, Republic of Korea. ORCID: 0009-0001-2693-1482. E-mail: privat@naver.com
 
-These statements are reproduced in the manuscript (section “Declarations” and the section immediately before the References). This file is the plain-text copy for the submission form.
+These statements are reproduced in the manuscript (section “Declarations” and the section immediately before the References). This file is the plain-text copy for the Wiley Authors submission form.
 
 ## Declaration of competing interest
 
@@ -20,7 +22,7 @@ The author received no specific funding for this work.
 
 As sole and corresponding author, Jongjae Lee conceptualized the study, designed the testbed, implemented the experiments, analyzed the results, and wrote the manuscript.
 
-## Data availability (Research Data — Option C)
+## Data availability
 
 Code, inputs, result JSON files, seeds, run metadata, supplementary material (Sections S1–S14), the evidence folder with its SHA-256 provenance chain (`evidence/SHA256SUMS`, `evidence/PROVENANCE.md`; items E1–E10 in Supplementary Table S10) and the CSIC-2010 fetch-and-verify scripts are publicly available at https://github.com/leeyonsei78/llm-adaptive-defense/tree/artifact-v1 (release tag `artifact-v1`).
 

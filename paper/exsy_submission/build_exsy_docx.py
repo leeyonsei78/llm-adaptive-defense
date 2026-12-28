@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build the Journal of Information Security and Applications (Elsevier) manuscript DOCX.
+"""Build the Expert Systems (Wiley) manuscript DOCX.
 
 Single-column A4, Times New Roman 10 pt / 12.4 pt leading, 2.54 cm margins.
-Elsevier style: decimal section headings, "Table 1"/"Fig. 1" captions,
-author–year in-text citations, alphabetical reference list (hanging indent).
+Author-year in-text citations, alphabetical reference list (hanging indent).
+Free Format submission (editorial office reply, 2026-12-28).
 
 Usage:
-    python3 build_jisa_docx.py <jisa_blocks.json> <out.docx> <figures_base_dir>
+    python3 build_exsy_docx.py <exsy_blocks.json> <out.docx> <figures_base_dir>
 """
 import json, os, re, sys
 from docx import Document
@@ -262,9 +262,9 @@ def build(data_path, out_path, base_dir):
     cp = doc.core_properties
     cp.title = front['title']
     cp.author = front['author']
-    cp.subject = 'Manuscript (prepared 2026-12-24)'
+    cp.subject = 'Manuscript (prepared 2026-12-28)'
     cp.keywords = front['keywords']
-    cp.comments = 'Single anonymized review; subscription model.'
+    cp.comments = 'Single-anonymous review; subscription model ($0); Free Format submission.'
 
     # ---------------- Title block ----------------
     add_par(doc, front['title'], size=16, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT,

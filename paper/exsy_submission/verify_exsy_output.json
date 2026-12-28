@@ -6,19 +6,69 @@
    "detail": "ok"
   },
   {
-   "check": "forbidden literals in the submission package = 0 (prior journal names, acronyms, legacy paths, rejection traces)",
+   "check": "forbidden traces = 0 in package content, DOCX internal XML and file names",
    "pass": true,
-   "detail": "0 hits"
+   "detail": "19 files scanned, 0 hits"
   },
   {
-   "check": "abstract word count <= 250",
+   "check": "old abbreviated title token occurrences = 0 across the package",
    "pass": true,
-   "detail": "245 words"
+   "detail": "0 files"
+  },
+  {
+   "check": "journal-name mentions allowed only as the 4 cited reference entries",
+   "pass": true,
+   "detail": "4 reference entries"
+  },
+  {
+   "check": "journal-name mentions in other content files = 0 (JSON: reference entries only)",
+   "pass": true,
+   "detail": "0 files"
+  },
+  {
+   "check": "manuscript JSON title equals the EXSY title",
+   "pass": true,
+   "detail": "Adaptive Large Language Model-Based Defense Against Artificial-Intelli"
+  },
+  {
+   "check": "manuscript DOCX contains the EXSY title",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX core title equals the EXSY title",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "title in other DOCX files (body + core properties subject)",
+   "pass": true,
+   "detail": "{'highlights_exsy.docx': True, 'cover_letter_exsy.docx': True, 'author_biography_exsy.docx': True, 'supplementary_exsy.docx': True}"
+  },
+  {
+   "check": "title in markdown files (cover letter, declarations, checklist, biography, highlights)",
+   "pass": true,
+   "detail": "{'cover_letter_exsy.md': True, 'declarations_exsy.md': True, 'submission_checklist_exsy.md': True, 'author_biography_exsy.md': True, 'highlights_exsy.md': True}"
+  },
+  {
+   "check": "abstract word count 230–240",
+   "pass": true,
+   "detail": "240 words"
   },
   {
    "check": "abstract in manuscript DOCX equals source JSON",
    "pass": true,
    "detail": ""
+  },
+  {
+   "check": "abstract defines SQL at first use (Structured Query Language)",
+   "pass": true,
+   "detail": "first use at 781, definition at 754"
+  },
+  {
+   "check": "abstract defines API at first use (Application Programming Interface)",
+   "pass": true,
+   "detail": "first use at 127, definition at 92"
   },
   {
    "check": "keywords 1–7",
@@ -47,6 +97,11 @@
   },
   {
    "check": "highlights JSON equals markdown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "highlights markdown + DOCX carry the manuscript title line",
    "pass": true,
    "detail": ""
   },
@@ -131,12 +186,7 @@
    "detail": ""
   },
   {
-   "check": "manuscript DOCX contains 'Adaptive Large Language Model-Based Defense Against AI-Drive'",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "check": "manuscript title equals expected JISA title",
+   "check": "manuscript DOCX contains 'Adaptive Large Language Model-Based Defense Against Artifici'",
    "pass": true,
    "detail": ""
   },
@@ -171,7 +221,12 @@
    "detail": ""
   },
   {
-   "check": "manuscript DOCX has no \"Online Resource\" wording (Springer term)",
+   "check": "manuscript DOCX has no \"Online Resource\" wording",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "manuscript DOCX carries the artifact-v1 repository link",
    "pass": true,
    "detail": ""
   },
@@ -186,17 +241,37 @@
    "detail": ""
   },
   {
+   "check": "biography markdown/DOCX carry the manuscript title line",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "cover letter addresses Expert Systems (Track 2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
    "check": "cover letter requests subscription model ($0)",
    "pass": true,
    "detail": ""
   },
   {
-   "check": "cover letter mentions recent JISA works (4 surnames)",
+   "check": "cover letter states independent researcher and non-institutional e-mail reason",
    "pass": true,
    "detail": ""
   },
   {
-   "check": "cover letter states independent researcher status",
+   "check": "cover letter records pre-submission inquiry, office reply and Free Format submission",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "cover letter carries the artifact-v1 repository link",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "cover letter mentions the four cited related studies",
    "pass": true,
    "detail": ""
   },
@@ -204,8 +279,23 @@
    "check": "cover letter DOCX built from the markdown (key sentence present)",
    "pass": true,
    "detail": ""
+  },
+  {
+   "check": "cover letter DOCX contains the EXSY title",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "SHA256SUMS_exsy: every entry matches",
+   "pass": true,
+   "detail": "14/14 OK"
+  },
+  {
+   "check": "SHA256SUMS_exsy lists all deliverable content and figure files",
+   "pass": true,
+   "detail": "listed 14, missing=[], extra=[]"
   }
  ],
- "passed": 41,
+ "passed": 59,
  "failed": 0
 }

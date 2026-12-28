@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Build paper/jisa_submission/jisa_blocks.json for the JISA submission.
+"""Build paper/exsy_submission/exsy_blocks.json for the Expert Systems (Wiley) submission.
 
-Source: the Applied Intelligence alternative manuscript block source
-(main_blocks_ai.json, HEAD 8624702 of alt/applied-intelligence).
+Source: main_blocks_source.json (the base manuscript block dump; it carries the
+neutral artifact-v1 paths and the current title since 2026-12-28).
 
-Changes (JISA reframing, 2026-12-24):
-  * Title: LLM-Based -> Large Language Model-Based.
-  * Abstract rewritten (<=250 words) to lead with the information-security
-    evaluation protocol / design procedure framing.
-  * Introduction and contributions reframed; recent JISA citations added.
-  * New Section 2.6 on recent JISA work; old 2.6 -> 2.7.
+Editorial changes (2026-12-24 / 2026-12-28):
+  * Title: LLM-Based -> Large Language Model-Based; the abbreviated AI adjective
+    -> 'Artificial-Intelligence-Driven' (unabbreviated; Expert Systems bans
+    undefined abbreviations in the title).
+  * Abstract rewritten (230-240 words, 2026-12-28) to lead with the
+    information-security evaluation protocol / design procedure framing and to
+    define SQL and API at first use.
+  * Introduction and contributions reframed; recent related-work citations added.
+  * New Section 2.6 on recent LLM-security work; old 2.6 -> 2.7.
   * All [n] citations converted to author-year; reference list converted to
-    Elsevier name-date style, alphabetical, 4 JISA references added (35).
-  * Statements restructured to Elsevier Declarations; the Declaration of
+    author-year name-date style, alphabetical with DOIs (35 entries).
+  * Statements restructured as Declarations; the Declaration of
     Generative AI ... placed immediately before the References.
-  * Data Availability wording kept (Option C, public repository).
+  * Data Availability wording kept (public repository, release tag artifact-v1).
   * No experimental number, table cell or figure is otherwise changed.
 """
 import copy, json, os, re, sys
@@ -30,31 +33,31 @@ def load_src():
 
 NEW_ABSTRACT = (
     "Adaptive defenses increasingly place large language models (LLMs) inside authentication "
-    "and API monitoring to counter AI-driven attacks, yet security practice lacks a procedure for "
-    "deciding when a verdict must exist, how far a defense reaches as attacker capability "
-    "rises, and which detector an attack definition requires. This paper contributes an "
-    "information-security evaluation protocol and design procedure for adaptive defenses, "
-    "not a new AI model. Using a reproducible local testbed (Ollama; Qwen2.5-Coder-14B, "
+    "and Application Programming Interface (API) monitoring to counter AI-driven attacks, "
+    "yet practice lacks a procedure for deciding when a verdict must exist, how far a "
+    "defense reaches as attacker capability rises, and which detector an attack definition "
+    "requires. We contribute an information-security evaluation protocol and design procedure, "
+    "not a new AI model. Using a reproducible local testbed (Qwen2.5-Coder-14B, "
     "DeepSeek-Coder-v2-16B, hosted GPT-5 reference), we measure policy-enforcement timing, "
-    "an account-takeover (ATO) capability ladder, cross-model pairing, and detection of "
-    "signature-free API business-logic attacks. Synchronous enforcement blocked every "
-    "replayed SQL injection (0/12) without user friction, whereas asynchronous enforcement "
-    "exposed floor(L × RPS) + 1 requests before policy applied, growing with latency and "
-    "request rate. Defenses that stopped password-only attackers (L1) failed against "
-    "hijacked-session attackers (L3): all five were penetrated in ≥83% of campaigns with a "
-    "deterministic defender (60–67% for three probabilistic ones), and cross-model only a "
-    "DeepSeek defender held L3, at 2.5–12× latency. Autonomous agents in an isolated virtual "
-    "machine over-reported success, refuted by target logs; signature-free attacks fell only "
-    "to authorization context. On an independent-agent blind holdout, hand-written rules "
-    "overfitted (13/18) while a context-aware LLM reached 17/18 (not significant at n = 18), "
-    "and hosted GPT-5 reached 16/18 at zero false positives; on 50 CSIC-2010 attacks, LLMs "
-    "detected 14–18 against 1 for signature rules (McNemar p < 0.001). Conclusions are "
-    "conditional on model, difficulty and cost; we recommend a context-aware rule–LLM "
-    "cascade with provenance-verified evidence."
+    "an account-takeover capability ladder, cross-model pairing, and signature-free API "
+    "business-logic attack detection. Synchronous enforcement blocked every replayed "
+    "Structured Query Language (SQL) injection (0/12) without user friction, whereas "
+    "asynchronous enforcement exposed floor(L × RPS) + 1 requests before policy applied, "
+    "growing with latency and request rate. Defenses stopping password-only attackers (L1) "
+    "failed against hijacked-session attackers (L3): all five were penetrated in ≥83% of "
+    "campaigns with a deterministic defender (60–67% for three probabilistic ones), and "
+    "cross-model only a DeepSeek defender held L3, at 2.5–12× latency. Autonomous agents "
+    "in an isolated virtual machine over-reported success, refuted by target logs; "
+    "signature-free attacks fell only to authorization context. On an independent-agent blind "
+    "holdout, hand-written rules overfitted (13/18) while a context-aware LLM reached 17/18 "
+    "(not significant; n = 18), and GPT-5 reached 16/18 at zero false positives; on 50 "
+    "CSIC-2010 attacks, LLMs detected 14–18 against 1 for signature rules (McNemar p < 0.001). "
+    "Conclusions are conditional on model, difficulty and cost; we recommend a context-aware "
+    "rule–LLM cascade with provenance-verified evidence."
 )
 
-NEW_TITLE = ("Adaptive Large Language Model-Based Defense Against AI-Driven Attacks: "
-             "Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy")
+NEW_TITLE = ("Adaptive Large Language Model-Based Defense Against Artificial-Intelligence-Driven "
+             "Attacks: Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy")
 
 NEW_KEYWORDS = ("Large language models, Adaptive defense architecture, Account takeover, "
                 "Policy enforcement timing, API business-logic attacks, "
@@ -128,9 +131,9 @@ NEW_ROADMAP = (
     "Tables S1–S11) carries the detailed tables and analyses cited in the text."
 )
 
-NEW_JISA_H2 = "2.6 Recent Work on LLM Security Assurance and Evaluation"
+NEW_SEC26_H2 = "2.6 Recent Work on LLM Security Assurance and Evaluation"
 
-NEW_JISA_P1 = (
+NEW_SEC26_P1 = (
     "Recent work in this area maps the security problem that this paper measures. Li and Fung "
     "(2025) survey security concerns for large language models and categorize threats into "
     "inference-time prompt manipulation, training-time attacks, misuse by malicious actors and "
@@ -145,7 +148,7 @@ NEW_JISA_P1 = (
     "requirements and vulnerabilities to measurable scores and five assurance levels."
 )
 
-NEW_JISA_P2 = (
+NEW_SEC26_P2 = (
     "These studies establish the threat landscape, model agentic protocols, or quantify "
     "assurance. They do not measure when a defensive verdict must exist relative to the request "
     "it judges, the attacker-capability level at which a defense fails, or which detector class "
@@ -219,7 +222,7 @@ NEW_DECLARATIONS = [
 ]
 
 # ------------------------------------------------------------ references (35)
-# Elsevier name-date style; keyed by the original Springer number 1..31.
+# name-date style; keyed by the original base-manuscript reference number 1..31.
 REFS_OLD = {
     1: "Quaye, S., Dawson, M., Hoxha, E., 2026. A Taxonomy of Intelligent Intrusion Detection Systems for Cybersecurity Using Large Language Models and Agent-Based Artificial Intelligence. Knowledge-Based Organization 32 (3). https://doi.org/10.2478/kbo-2026-0076",
     2: "Al-Hammouri, M.F., et al., 2025. Hybrid LLM-Enhanced Intrusion Detection for Zero-Day Threats in IoT Networks. arXiv:2507.07413. https://doi.org/10.48550/arXiv.2507.07413",
@@ -295,18 +298,8 @@ CITE_REPL = [
 ]
 
 
-# Prior-submission traces neutralized in every text field (links, paths, file names).
-TRACE_REPL = [
-    ("paper/analysis/ijis_r1_paired_stats.py", "paper/analysis/paired_stats.py"),
-    ("figures_ijis/", "figures/"),
-    ("tree/ijis-v1", "tree/artifact-v1"),
-    ("release tag ijis-v1", "release tag artifact-v1"),
-    ("ijis-v1", "artifact-v1"),
-]
-
-
 def apply_text_edits(s):
-    for old, new in CITE_REPL + TRACE_REPL:
+    for old, new in CITE_REPL:
         s = s.replace(old, new)
     return s
 
@@ -337,9 +330,9 @@ def build():
     assert blocks[17]['type'] == 'h2' and blocks[17]['text'].startswith('2.6 Positioning')
     blocks[17]['text'] = '2.7 Positioning and Research Gap'
     new_blocks = [
-        {'type': 'h2', 'text': NEW_JISA_H2},
-        {'type': 'p', 'text': NEW_JISA_P2 if False else NEW_JISA_P1},
-        {'type': 'p', 'text': NEW_JISA_P2},
+        {'type': 'h2', 'text': NEW_SEC26_H2},
+        {'type': 'p', 'text': NEW_SEC26_P1},
+        {'type': 'p', 'text': NEW_SEC26_P2},
     ]
     blocks = blocks[:17] + new_blocks + blocks[17:]
 
@@ -358,8 +351,6 @@ def build():
         for k in ('text', 'caption'):
             if isinstance(b.get(k), str):
                 b[k] = apply_text_edits(b[k])
-        if isinstance(b.get('path'), str):
-            b['path'] = b['path'].replace('figures_ijis/', 'figures/')
         if b['type'] == 'table':
             for row in b['rows']:
                 for j, cell in enumerate(row):
@@ -370,7 +361,7 @@ def build():
     refs = sorted(refs, key=sort_key_ref)
 
     out = {'front': front, 'blocks': blocks, 'references': refs}
-    out_path = os.path.join(BASE, 'jisa_blocks.json')
+    out_path = os.path.join(BASE, 'exsy_blocks.json')
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
 
@@ -387,16 +378,8 @@ def build():
     print('abstract words:', len(front['abstract'].split()))
     print('bio words:', len(front['bio'].split()))
     print('highlights:', [len(h) for h in front['highlights']])
-    for w in ['Applied Intelligence', 'Springer', 'Yonsei', '연세', 'TBD', 'PLACEHOLDER', 'Online Resource', 'Electronic Supplementary']:
-        if w.lower() in joined.lower():
-            print('WARN forbidden-ish:', w)
-    if re.search(r'\bAPIN\b', joined) or re.search(r'\bTDSC\b', joined):
-        print('WARN APIN/TDSC token present')
-    for w in ['IJIS', 'JISA', 'JISAS', 'KSII', 'TIIS']:
-        if re.search(r'\b' + w + r'\b', joined):
-            print('WARN prior-journal token present:', w)
-    if 'ijis' in joined.lower() or 'figures_ijis' in joined:
-        print('WARN legacy ijis path or link present')
+    # Full trace scan (content, file names, DOCX XML) is done by verify_exsy.py.
+    print('run verify_exsy.py for the forbidden-trace scan')
 
 
 if __name__ == '__main__':

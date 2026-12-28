@@ -1,6 +1,6 @@
 {
   "front": {
-    "title": "Adaptive LLM-Based Defense Against AI-Driven Attacks: Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy",
+    "title": "Adaptive Large Language Model-Based Defense Against Artificial-Intelligence-Driven Attacks: Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy",
     "author": "Jongjae Lee",
     "affil": [
       "Independent Researcher, Seoul, Republic of Korea",
@@ -230,7 +230,7 @@
     {
       "type": "figure",
       "id": "F1",
-      "path": "figures_ijis/fig1_cascade_timing.png",
+      "path": "figures/fig1_cascade_timing.png",
       "caption": "Defense placement, the rule → LLM cascade, and enforcement timing. (a) Rules absorb signature attacks at no inference cost; only ambiguous traffic reaches the LLM layer, which receives the authorization context. (b) A synchronous verdict precedes the response and costs one inference; an asynchronous policy applies after k = floor(L × RPS) + 1 requests were already served"
     },
     {
@@ -255,7 +255,7 @@
     },
     {
       "type": "p",
-      "text": "A ratio x/N means x of N occurrences; for attack success lower is better, for legitimate sessions retained higher is better. Proportions carry Wilson 95% confidence intervals (CIs); overlapping intervals do not establish a difference. Independent-sample comparisons use two-sided Fisher exact tests with Holm correction over the stated family. Where two detectors judged the same items, we use the exact McNemar test and, because per-item LLM verdicts were not stored, report the range of p over every pairing consistent with the stored counts (paper/analysis/ijis_r1_paired_stats.py). Repeated runs of one identical request sequence by a deterministic detector are run-to-run consistency k/n, not independent samples. Friction (allow 0, challenge 1, lock 5) is reported beside every security result; ground truth is the target-side record, never a model’s statement; “FP” marks false positives on benign sessions. For the LLM detectors of Table 7, Table 8 and Supplementary Table S8 only aggregate counts were stored (Section 6.5)."
+      "text": "A ratio x/N means x of N occurrences; for attack success lower is better, for legitimate sessions retained higher is better. Proportions carry Wilson 95% confidence intervals (CIs); overlapping intervals do not establish a difference. Independent-sample comparisons use two-sided Fisher exact tests with Holm correction over the stated family. Where two detectors judged the same items, we use the exact McNemar test and, because per-item LLM verdicts were not stored, report the range of p over every pairing consistent with the stored counts (paper/analysis/paired_stats.py). Repeated runs of one identical request sequence by a deterministic detector are run-to-run consistency k/n, not independent samples. Friction (allow 0, challenge 1, lock 5) is reported beside every security result; ground truth is the target-side record, never a model’s statement; “FP” marks false positives on benign sessions. For the LLM detectors of Table 7, Table 8 and Supplementary Table S8 only aggregate counts were stored (Section 6.5)."
     },
     {
       "type": "h2",
@@ -271,7 +271,7 @@
     },
     {
       "type": "p",
-      "text": "Local defender models run at temperature 0 with a fixed seed. The adaptive attacker runs at temperature 0.7 with seed 1000 + repetition, and nondeterminism is measured separately (Section 5.2; Supplementary Table S7). The hosted model is pinned to gpt-5-2025-08-07 with call dates recorded (2026-11-26 UTC). Code, inputs, results, seeds and run metadata are in the public repository (release tag ijis-v1)."
+      "text": "Local defender models run at temperature 0 with a fixed seed. The adaptive attacker runs at temperature 0.7 with seed 1000 + repetition, and nondeterminism is measured separately (Section 5.2; Supplementary Table S7). The hosted model is pinned to gpt-5-2025-08-07 with call dates recorded (2026-11-26 UTC). Code, inputs, results, seeds and run metadata are in the public repository (release tag artifact-v1)."
     },
     {
       "type": "p",
@@ -610,7 +610,7 @@
     {
       "type": "figure",
       "id": "F2",
-      "path": "figures_ijis/fig2_detection_dichotomy.png",
+      "path": "figures/fig2_detection_dichotomy.png",
       "caption": "The detection dichotomy. A signature-defined attack is detected by deterministic rules and can be missed by a small LLM; an authorization-context attack leaves rules nothing to match and is detected only by a context rule or a context-informed LLM. The bottom panel lists the three attacks that actually succeeded autonomously and their defense outcomes in the replay of Section 5.3 (LLM: llama3.1:8b session judge)"
     },
     {
@@ -748,12 +748,12 @@
     },
     {
       "type": "note",
-      "text": "Wilson 95% CI. The 50 + 50 LLM sample is a subset of the 500 + 500 rule sample; the rule’s same-sample row was recomputed with paper/analysis/ijis_r1_paired_stats.py. Per-request LLM verdicts were not stored, so McNemar p is the range over all consistent pairings. Runs: research/csic_runs/20261126T150234-ollama (rule + qwen) and 20261126T151204-openai (GPT-5). Data: Hugging Face bridge4/CSIC2010_dataset_classification, test split, revision 562d5c13, GET-only (12,971 rows)."
+      "text": "Wilson 95% CI. The 50 + 50 LLM sample is a subset of the 500 + 500 rule sample; the rule’s same-sample row was recomputed with paper/analysis/paired_stats.py. Per-request LLM verdicts were not stored, so McNemar p is the range over all consistent pairings. Runs: research/csic_runs/20261126T150234-ollama (rule + qwen) and 20261126T151204-openai (GPT-5). Data: Hugging Face bridge4/CSIC2010_dataset_classification, test split, revision 562d5c13, GET-only (12,971 rows)."
     },
     {
       "type": "figure",
       "id": "F3",
-      "path": "figures_ijis/fig3_generalization.png",
+      "path": "figures/fig3_generalization.png",
       "caption": "Generalization outside the author’s own data. (a) On the independent-agent blind holdout the hand-written context rule drops to 13/18 while a context-mode LLM reaches 17/18 (not significant at n = 18; McNemar p ≥ 0.125), and the result depends on the model (deepseek-coder-v2:16b 6/18). (b) On the same 50 + 50 CSIC-2010 requests the signature rule detects 1/50 attacks and the LLMs 14/50 (local qwen) and 18/50 (GPT-5), all at zero false positives; the rule’s 10.2% on a separate 500 + 500 sample is noted for reference only"
     },
     {
@@ -866,7 +866,7 @@
     },
     {
       "type": "p",
-      "text": "Data Availability: Code, inputs, result JSON files, seeds, run metadata, supplementary material (Sections S1–S14), the evidence folder with its SHA-256 provenance chain (evidence/SHA256SUMS, evidence/PROVENANCE.md; items E1–E10 in Supplementary Table S10) and the CSIC-2010 fetch-and-verify scripts are at https://github.com/leeyonsei78/llm-adaptive-defense/tree/ijis-v1 (release tag ijis-v1). CSIC-2010 request data are not redistributed (no licence); the repository records the mirror revision (562d5c13), file hashes and download script."
+      "text": "Data Availability: Code, inputs, result JSON files, seeds, run metadata, supplementary material (Sections S1–S14), the evidence folder with its SHA-256 provenance chain (evidence/SHA256SUMS, evidence/PROVENANCE.md; items E1–E10 in Supplementary Table S10) and the CSIC-2010 fetch-and-verify scripts are at https://github.com/leeyonsei78/llm-adaptive-defense/tree/artifact-v1 (release tag artifact-v1). CSIC-2010 request data are not redistributed (no licence); the repository records the mirror revision (562d5c13), file hashes and download script."
     },
     {
       "type": "p",

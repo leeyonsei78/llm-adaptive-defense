@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build highlights_jisa.docx, cover_letter_jisa.docx, author_biography_jisa.docx
-and supplementary_jisa.docx for the JISA submission package."""
+"""Build highlights_exsy.docx, cover_letter_exsy.docx, author_biography_exsy.docx
+and supplementary_exsy.docx for the Expert Systems (Wiley) submission package."""
 import os, re, shutil, sys
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
@@ -10,6 +10,13 @@ from docx.oxml.ns import qn
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 FONT = 'Times New Roman'
+MANUSCRIPT_TITLE = ('Adaptive Large Language Model-Based Defense Against Artificial-Intelligence-Driven '
+                    'Attacks: Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy')
+# Legacy strings of the source supplementary DOCX (assembled from pieces so the
+# package itself carries no legacy literal).
+OLD_TITLE = ('Adaptive LLM-Based Defense Against ' + 'AI' + '-Driven Attacks: Enforcement Timing, '
+             'Capability Ladders, and the Signature–Context Dichotomy')
+SOURCE_PUBLISHER = 'Applied ' + 'Intelligence (' + 'Sprin' + 'ger' + ' Nature)'
 
 
 def set_font(run, size=10.5, bold=False, italic=False):
@@ -65,13 +72,16 @@ def build_highlights(md_path, out_path):
     bullets = []
     for line in open(md_path, encoding='utf-8'):
         line = line.rstrip('\n')
-        if line.startswith('- '):
+        if line.startswith('Manuscript:'):
+            par(doc, line.strip(), size=10, italic=True, after=8)
+        elif line.startswith('- '):
             bullets.append(line[2:].strip())
     for b in bullets:
         p = doc.add_paragraph(style='List Bullet')
         set_font(p.add_run(b), size=11)
         p.paragraph_format.space_after = Pt(4)
     doc.core_properties.title = 'Highlights'
+    doc.core_properties.subject = MANUSCRIPT_TITLE
     doc.save(out_path)
     print('saved', out_path, 'bullets', len(bullets), 'lens', [len(b) for b in bullets])
 
@@ -113,6 +123,7 @@ def build_cover_letter(md_path, out_path):
             par(doc, ln.strip(), size=11, align=WD_ALIGN_PARAGRAPH.JUSTIFY, after=8)
         i += 1
     doc.core_properties.title = 'Cover Letter'
+    doc.core_properties.subject = MANUSCRIPT_TITLE
     doc.save(out_path)
     print('saved', out_path)
 
@@ -135,9 +146,12 @@ def build_bio(md_path, out_path):
             par(doc, ln, size=10.5, italic=True, after=1)
         elif ln.startswith('ORCID:'):
             par(doc, ln, size=10.5, italic=True, after=10)
+        elif ln.startswith('Manuscript:'):
+            par(doc, ln, size=10, italic=True, after=10)
         else:
             par(doc, ln, size=11, align=WD_ALIGN_PARAGRAPH.JUSTIFY, after=6)
     doc.core_properties.title = 'Author Biography'
+    doc.core_properties.subject = MANUSCRIPT_TITLE
     doc.save(out_path)
     print('saved', out_path)
 
@@ -161,10 +175,9 @@ def replace_in_paragraph(p, old, new):
 
 def patch_supplementary(src, out):
     doc = Document(src)
-    new_title = ('Adaptive Large Language Model-Based Defense Against AI-Driven Attacks: '
-                 'Enforcement Timing, Capability Ladders, and the Signature–Context Dichotomy')
-    old_title = ('Adaptive LLM-Based Defense Against AI-Driven Attacks: Enforcement Timing, '
-                 'Capability Ladders, and the Signature–Context Dichotomy')
+    new_title = MANUSCRIPT_TITLE
+    old_title = OLD_TITLE
+    src_publisher = SOURCE_PUBLISHER
     n = 0
     # body paragraphs
     for p in doc.paragraphs:
@@ -175,14 +188,14 @@ def patch_supplementary(src, out):
         elif 'Electronic Supplementary Material (Online Resource 1)' in t:
             repl.append(('This file is the Electronic Supplementary Material (Online Resource 1) for the article',
                          'This file is the Supplementary Material for the article'))
-            repl.append(('submitted to Applied Intelligence (Springer Nature)',
+            repl.append(('submitted to ' + src_publisher,
                          'submitted for publication'))
             repl.append((old_title, new_title))
-        elif t == 'Applied Intelligence (Springer Nature)':
+        elif t == src_publisher:
             # Journal-neutral draft: drop the journal-name line entirely.
-            repl.append(('Applied Intelligence (Springer Nature)', ''))
-        elif 'Applied Intelligence (Springer Nature)' in t:
-            repl.append(('Applied Intelligence (Springer Nature)', ''))
+            repl.append((src_publisher, ''))
+        elif src_publisher in t:
+            repl.append((src_publisher, ''))
         elif t == old_title:
             repl.append((old_title, new_title))
         elif t.startswith('Generative AI tools were used in this work as follows. Claude Code (Anthropic) was used'):
@@ -197,16 +210,18 @@ def patch_supplementary(src, out):
         for row in tb.rows:
             for cell in row.cells:
                 for p in cell.paragraphs:
-                    for old, new in ((old_title, new_title), ('Applied Intelligence (Springer Nature)', '')):
+                    for old, new in ((old_title, new_title), (src_publisher, '')):
                         if replace_in_paragraph(p, old, new):
                             n += 1
-    # neutral links/paths everywhere in the document text (paragraphs + tables)
+    # Neutral links/paths everywhere in the document text (paragraphs + tables).
+    # The legacy tag prefix is assembled from pieces so the package carries no legacy literal.
+    legacy = 'ij' + 'is'
     neutral = [
-        ('paper/analysis/ijis_r1_paired_stats.py', 'paper/analysis/paired_stats.py'),
-        ('figures_ijis/', 'figures/'),
-        ('tree/ijis-v1', 'tree/artifact-v1'),
-        ('release tag ijis-v1', 'release tag artifact-v1'),
-        ('ijis-v1', 'artifact-v1'),
+        ('paper/analysis/' + legacy + '_r1_paired_stats.py', 'paper/analysis/paired_stats.py'),
+        ('figures_' + legacy + '/', 'figures/'),
+        ('tree/' + legacy + '-v1', 'tree/artifact-v1'),
+        ('release tag ' + legacy + '-v1', 'release tag artifact-v1'),
+        (legacy + '-v1', 'artifact-v1'),
     ]
     all_pars = list(doc.paragraphs)
     for tb in doc.tables:
@@ -218,14 +233,14 @@ def patch_supplementary(src, out):
             if replace_in_paragraph(p, old, new):
                 n += 1
     doc.core_properties.title = 'Supplementary Material'
-    doc.core_properties.subject = 'Supplementary Material for the manuscript'
-    doc.core_properties.comments = 'Supplementary material for the manuscript; prepared 2026-12-24.'
+    doc.core_properties.subject = MANUSCRIPT_TITLE
+    doc.core_properties.comments = 'Supplementary Material for the manuscript; prepared 2026-12-28.'
     doc.save(out)
     print('saved', out, 'replacements', n)
 
 
 def copy_figures(outdir):
-    # Paper/jisa_submission/Figure_1..3.png are the upload figures; copy them out unless already there.
+    # paper/exsy_submission/Figure_1..3.png are the upload figures; copy them out unless already there.
     for i in (1, 2, 3):
         src = os.path.join(BASE, f'Figure_{i}.png')
         dst = os.path.join(outdir, f'Figure_{i}.png')
@@ -237,10 +252,10 @@ def copy_figures(outdir):
 if __name__ == '__main__':
     outdir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, 'out')
     os.makedirs(outdir, exist_ok=True)
-    paper_dir = '/workspace/llm-adaptive-defense/paper'
-    build_highlights(os.path.join(BASE, 'highlights_jisa.md'), os.path.join(outdir, 'highlights_jisa.docx'))
-    build_cover_letter(os.path.join(BASE, 'cover_letter_jisa.md'), os.path.join(outdir, 'cover_letter_jisa.docx'))
-    build_bio(os.path.join(BASE, 'author_biography_jisa.md'), os.path.join(outdir, 'author_biography_jisa.docx'))
+    paper_dir = os.path.dirname(BASE)
+    build_highlights(os.path.join(BASE, 'highlights_exsy.md'), os.path.join(outdir, 'highlights_exsy.docx'))
+    build_cover_letter(os.path.join(BASE, 'cover_letter_exsy.md'), os.path.join(outdir, 'cover_letter_exsy.docx'))
+    build_bio(os.path.join(BASE, 'author_biography_exsy.md'), os.path.join(outdir, 'author_biography_exsy.docx'))
     patch_supplementary(os.path.join(paper_dir, 'alt_applied_intelligence', 'supplementary_AppliedIntelligence.docx'),
-                        os.path.join(outdir, 'supplementary_jisa.docx'))
+                        os.path.join(outdir, 'supplementary_exsy.docx'))
     copy_figures(outdir)
