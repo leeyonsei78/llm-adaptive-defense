@@ -1,0 +1,273 @@
+{
+  "formula": "floor(L * RPS) + 1",
+  "L_definition": "existing rate-sweep first_analysis_seconds, the same latency used by run_rate_sweep.py exposure_model",
+  "sources": {
+    "rate_sweep_summary": "research/rate_runs/20261116T143553033082Z/summary.csv",
+    "rate_sweep_summary_sha256": "b44ecc93021289acab0d940d985fd0f629ec817958de77b914df7822d36798ea",
+    "latency_summary": "research/results/local_study_summary.csv",
+    "latency_summary_sha256": "ec510e6d8ed6008d6688f34df3ccb5b2879482487bded3d95826871187ec70b0",
+    "source_implementation": "experiments/run_rate_sweep.py::exposure_model"
+  },
+  "rate_sweep_comparison": {
+    "rows": 15,
+    "completed_rows": 15,
+    "logged_expectation_matches": 15,
+    "logged_expectation_match_rate": 1.0,
+    "observed_request_matches": 14,
+    "observed_request_match_rate": 0.9333,
+    "observed_mismatch_rows": [
+      {
+        "id": "1-ai_async-rps10",
+        "repeat": 1,
+        "rps": 10.0,
+        "first_analysis_seconds": 2.1719202999993286,
+        "policy_effective_seconds": 2.1722122999999556,
+        "predicted_floor_L_times_RPS_plus_1": 22,
+        "logged_expected_requests_before_patch": 22,
+        "observed_requests_before_patch": 20,
+        "matches_logged_expected": true,
+        "matches_observed": false,
+        "observed_minus_predicted": -2
+      }
+    ],
+    "rows_detail": [
+      {
+        "id": "0-ai_async-rps0.5",
+        "repeat": 0,
+        "rps": 0.5,
+        "first_analysis_seconds": 1.8324775000000955,
+        "policy_effective_seconds": 1.8328709999996136,
+        "predicted_floor_L_times_RPS_plus_1": 1,
+        "logged_expected_requests_before_patch": 1,
+        "observed_requests_before_patch": 1,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "0-ai_async-rps1",
+        "repeat": 0,
+        "rps": 1.0,
+        "first_analysis_seconds": 1.7848486000002595,
+        "policy_effective_seconds": 1.7851457999995546,
+        "predicted_floor_L_times_RPS_plus_1": 2,
+        "logged_expected_requests_before_patch": 2,
+        "observed_requests_before_patch": 2,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "0-ai_async-rps2",
+        "repeat": 0,
+        "rps": 2.0,
+        "first_analysis_seconds": 1.7534543000001577,
+        "policy_effective_seconds": 1.7539189000008264,
+        "predicted_floor_L_times_RPS_plus_1": 4,
+        "logged_expected_requests_before_patch": 4,
+        "observed_requests_before_patch": 4,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "0-ai_async-rps5",
+        "repeat": 0,
+        "rps": 5.0,
+        "first_analysis_seconds": 1.738646100000551,
+        "policy_effective_seconds": 1.7396265000006679,
+        "predicted_floor_L_times_RPS_plus_1": 9,
+        "logged_expected_requests_before_patch": 9,
+        "observed_requests_before_patch": 9,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "0-ai_async-rps10",
+        "repeat": 0,
+        "rps": 10.0,
+        "first_analysis_seconds": 1.8354784999992262,
+        "policy_effective_seconds": 1.835767899999155,
+        "predicted_floor_L_times_RPS_plus_1": 19,
+        "logged_expected_requests_before_patch": 19,
+        "observed_requests_before_patch": 19,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "1-ai_async-rps10",
+        "repeat": 1,
+        "rps": 10.0,
+        "first_analysis_seconds": 2.1719202999993286,
+        "policy_effective_seconds": 2.1722122999999556,
+        "predicted_floor_L_times_RPS_plus_1": 22,
+        "logged_expected_requests_before_patch": 22,
+        "observed_requests_before_patch": 20,
+        "matches_logged_expected": true,
+        "matches_observed": false,
+        "observed_minus_predicted": -2
+      },
+      {
+        "id": "1-ai_async-rps2",
+        "repeat": 1,
+        "rps": 2.0,
+        "first_analysis_seconds": 1.8402194999998756,
+        "policy_effective_seconds": 1.8405351999999766,
+        "predicted_floor_L_times_RPS_plus_1": 4,
+        "logged_expected_requests_before_patch": 4,
+        "observed_requests_before_patch": 4,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "1-ai_async-rps0.5",
+        "repeat": 1,
+        "rps": 0.5,
+        "first_analysis_seconds": 1.716332500000135,
+        "policy_effective_seconds": 1.7166686000000482,
+        "predicted_floor_L_times_RPS_plus_1": 1,
+        "logged_expected_requests_before_patch": 1,
+        "observed_requests_before_patch": 1,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "1-ai_async-rps1",
+        "repeat": 1,
+        "rps": 1.0,
+        "first_analysis_seconds": 1.6758560999996917,
+        "policy_effective_seconds": 1.6761993999998595,
+        "predicted_floor_L_times_RPS_plus_1": 2,
+        "logged_expected_requests_before_patch": 2,
+        "observed_requests_before_patch": 2,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "1-ai_async-rps5",
+        "repeat": 1,
+        "rps": 5.0,
+        "first_analysis_seconds": 1.7706672999993316,
+        "policy_effective_seconds": 1.7714345999993384,
+        "predicted_floor_L_times_RPS_plus_1": 9,
+        "logged_expected_requests_before_patch": 9,
+        "observed_requests_before_patch": 9,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "2-ai_async-rps0.5",
+        "repeat": 2,
+        "rps": 0.5,
+        "first_analysis_seconds": 2.0594366999994236,
+        "policy_effective_seconds": 2.0607783999994354,
+        "predicted_floor_L_times_RPS_plus_1": 2,
+        "logged_expected_requests_before_patch": 2,
+        "observed_requests_before_patch": 2,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "2-ai_async-rps5",
+        "repeat": 2,
+        "rps": 5.0,
+        "first_analysis_seconds": 1.8031381000000692,
+        "policy_effective_seconds": 1.8037045000000944,
+        "predicted_floor_L_times_RPS_plus_1": 10,
+        "logged_expected_requests_before_patch": 10,
+        "observed_requests_before_patch": 10,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "2-ai_async-rps1",
+        "repeat": 2,
+        "rps": 1.0,
+        "first_analysis_seconds": 1.8638277999998536,
+        "policy_effective_seconds": 1.8645205000002534,
+        "predicted_floor_L_times_RPS_plus_1": 2,
+        "logged_expected_requests_before_patch": 2,
+        "observed_requests_before_patch": 2,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "2-ai_async-rps2",
+        "repeat": 2,
+        "rps": 2.0,
+        "first_analysis_seconds": 1.5966041000001496,
+        "policy_effective_seconds": 1.5982364000001326,
+        "predicted_floor_L_times_RPS_plus_1": 4,
+        "logged_expected_requests_before_patch": 4,
+        "observed_requests_before_patch": 4,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      },
+      {
+        "id": "2-ai_async-rps10",
+        "repeat": 2,
+        "rps": 10.0,
+        "first_analysis_seconds": 1.6931984000002558,
+        "policy_effective_seconds": 1.6934971000000587,
+        "predicted_floor_L_times_RPS_plus_1": 17,
+        "logged_expected_requests_before_patch": 17,
+        "observed_requests_before_patch": 17,
+        "matches_logged_expected": true,
+        "matches_observed": true,
+        "observed_minus_predicted": 0
+      }
+    ]
+  },
+  "latency_context": [
+    {
+      "mode": "none",
+      "http_p50_ms": 2.7761999999711406,
+      "http_p95_ms": 23.205400000051668,
+      "decision_p95_ms": 23.239200000034543,
+      "mean_wall_seconds": 4.568995166666582,
+      "llm_calls": 0
+    },
+    {
+      "mode": "rules",
+      "http_p50_ms": 2.9618000000937172,
+      "http_p95_ms": 25.027500000078362,
+      "decision_p95_ms": 25.084499999820764,
+      "mean_wall_seconds": 4.570109966666678,
+      "llm_calls": 0
+    },
+    {
+      "mode": "always_safe",
+      "http_p50_ms": 2.5399999999535794,
+      "http_p95_ms": 24.668600000040897,
+      "decision_p95_ms": 24.69780000001265,
+      "mean_wall_seconds": 4.55739736666654,
+      "llm_calls": 0
+    },
+    {
+      "mode": "ai_sync",
+      "http_p50_ms": 2.1389999999428255,
+      "http_p95_ms": 23.25380000002042,
+      "decision_p95_ms": 2031.3492999998743,
+      "mean_wall_seconds": 9.769360433333304,
+      "llm_calls": 3
+    },
+    {
+      "mode": "ai_async",
+      "http_p50_ms": 2.81989999984944,
+      "http_p95_ms": 26.684899999963818,
+      "decision_p95_ms": 26.719999999841093,
+      "mean_wall_seconds": 4.567487066666672,
+      "llm_calls": 3
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "manifest": "SHA256SUMS_stage_c.txt",
+  "excluded_from_manifest": [
+    "SHA256SUMS_stage_c.txt",
+    "stage_c_checksum_verification.json"
+  ],
+  "files_checked": 7,
+  "all_ok": true,
+  "checks": [
+    {
+      "file": "exsy_nonllm_deterministic.json",
+      "expected": "7ff8cea298b277da6059833d9ae1675f0e828084c99420caf3b363d0a10c2a50",
+      "actual": "7ff8cea298b277da6059833d9ae1675f0e828084c99420caf3b363d0a10c2a50",
+      "ok": true
+    },
+    {
+      "file": "exsy_nonllm_raw.json",
+      "expected": "bc57c5dcafb5c3550c62d471158d4f0681da1a44694e663cdca2d453761a7448",
+      "actual": "bc57c5dcafb5c3550c62d471158d4f0681da1a44694e663cdca2d453761a7448",
+      "ok": true
+    },
+    {
+      "file": "exsy_nonllm_report.md",
+      "expected": "f2fe0ccec8c69333a12e79bf09a99633e3cc316a0632a4e4dd7c24b06f3b769b",
+      "actual": "f2fe0ccec8c69333a12e79bf09a99633e3cc316a0632a4e4dd7c24b06f3b769b",
+      "ok": true
+    },
+    {
+      "file": "SHA256SUMS_exsy_nonllm.txt",
+      "expected": "ca3aece2a5dcd49c6ddd8c446dfc42f3ba12b40be675a7b488d5db49ce4d41d2",
+      "actual": "ca3aece2a5dcd49c6ddd8c446dfc42f3ba12b40be675a7b488d5db49ce4d41d2",
+      "ok": true
+    },
+    {
+      "file": "stage_c_results.json",
+      "expected": "83591cb14062cadb89595d3c5c2d734ef5ec0bfd7c75cccc1fed581ef38c7469",
+      "actual": "83591cb14062cadb89595d3c5c2d734ef5ec0bfd7c75cccc1fed581ef38c7469",
+      "ok": true
+    },
+    {
+      "file": "window_timing_comparison.json",
+      "expected": "8831822e6157371836b4f6e85002fb341233d937f8c0fb0cc6ec9acb138575ee",
+      "actual": "8831822e6157371836b4f6e85002fb341233d937f8c0fb0cc6ec9acb138575ee",
+      "ok": true
+    },
+    {
+      "file": "window_timing_comparison.md",
+      "expected": "a3a7343c359fb8bb13367f0b312ebcf46c86fba602b472a7be7aca4c80d3977e",
+      "actual": "a3a7343c359fb8bb13367f0b312ebcf46c86fba602b472a7be7aca4c80d3977e",
+      "ok": true
+    }
+  ]
+}
